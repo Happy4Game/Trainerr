@@ -81,3 +81,19 @@ describe('machine split', () => {
     ]);
   });
 });
+
+describe('the old machine after a split', () => {
+  it('can still be starred and given steps: its old row id now belongs to the new machine', async () => {
+    await setFavorite(db, DEFAULT_GYM_ID, 'Leg_Press', true);
+    await moveMachineData(db, 'Leg_Press', SEATED);
+    await setFavorite(db, DEFAULT_GYM_ID, 'Leg_Press', true);
+    await setLoadSteps(db, DEFAULT_GYM_ID, 'Leg_Press', [80, 90]);
+    const rows = await db.query<{ exercise_id: string; favorite: number }>(
+      'SELECT exercise_id, favorite FROM gym_machine ORDER BY exercise_id',
+    );
+    expect(rows).toEqual([
+      { exercise_id: 'Leg_Press', favorite: 1 },
+      { exercise_id: SEATED, favorite: 1 },
+    ]);
+  });
+});

@@ -7,6 +7,7 @@ import {
   RELEASES_API,
   type AvailableUpdate,
 } from '@/domain/updates';
+import { oneAtATime } from '@/ui/oneAtATime';
 import { loadSettings } from '@/ui/useSettings';
 
 /** Native side: android/app/src/main/java/fr/trainerr/app/AppUpdaterPlugin.java. */
@@ -95,8 +96,11 @@ export async function checkWhenDue(): Promise<void> {
   await checkForUpdate();
 }
 
-/** Downloads the APK, then Android shows its own install screen. */
-export async function installUpdate(update: AvailableUpdate): Promise<void> {
+/**
+ * Downloads the APK, then Android shows its own install screen. A second tap
+ * while it downloads does nothing: two downloads would write the same file.
+ */
+export const installUpdate = oneAtATime()(async (update: AvailableUpdate): Promise<void> => {
   const { allowed } = await AppUpdater.canInstall();
   if (!allowed) {
     state.value = { kind: 'needsPermission' };
@@ -117,7 +121,7 @@ export async function installUpdate(update: AvailableUpdate): Promise<void> {
   } finally {
     await listener.remove();
   }
-}
+});
 
 export async function openInstallSettings(): Promise<void> {
   await AppUpdater.openInstallSettings();

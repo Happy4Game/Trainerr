@@ -1,3 +1,4 @@
+import { AppError } from '@/domain/appError';
 /**
  * Photos taken with the phone (machine plate, body photo). Body photos are
  * taken inside the app (CameraCapture.vue); elsewhere, the file input with
@@ -35,7 +36,7 @@ export async function readPhoto(file: File): Promise<string> {
     const image = await new Promise<HTMLImageElement>((resolve, reject) => {
       const img = new Image();
       img.onload = () => resolve(img);
-      img.onerror = () => reject(new Error('Image illisible'));
+      img.onerror = () => reject(new AppError('unreadablePhoto'));
       img.src = url;
     });
     return shrinkToJpeg(image, { x: 0, y: 0, width: image.width, height: image.height });

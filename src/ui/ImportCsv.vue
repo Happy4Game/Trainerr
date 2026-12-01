@@ -18,7 +18,7 @@ import {
   type ImportedWeighing,
 } from '@/domain/importCsv';
 import { addMeasurement } from '@/data/repositories/bodyRepository';
-import { errorText } from '@/ui/errorText';
+import { errorText, shownErrors } from '@/ui/errorText';
 import NextSessionChooser from '@/ui/NextSessionChooser.vue';
 import { useSession } from '@/ui/session/useSession';
 import { useCatalog } from '@/ui/useCatalog';
@@ -46,6 +46,8 @@ const imported = ref(false);
 /** Exercise name in the file → catalog id, or '' to skip it. */
 const matches = ref<Record<string, string>>({});
 const message = ref('');
+/** Importing says when it fails. */
+const guarded = shownErrors((text) => (message.value = text));
 const shortDate = (date: string | undefined) =>
   date
     ? new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeZone: 'UTC' }).format(
@@ -107,7 +109,9 @@ function parse(): void {
 }
 
 async function onFile(event: Event): Promise<void> {
-  const file = (event.target as HTMLInputElement).files?.[0];
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = '';
   if (!file) return;
   text.value = await file.text();
   parse();
@@ -118,7 +122,7 @@ function setUnit(value: unknown): void {
   parse();
 }
 
-async function confirm(): Promise<void> {
+const confirm = guarded(async (): Promise<void> => {
   const { db } = await openAppDatabase();
   const sessions = parsed.value.map((s) => ({
     date: s.date,
@@ -149,10 +153,10 @@ async function confirm(): Promise<void> {
   parsed.value = [];
   message.value = t('importCsv.done', count);
   imported.value = count > 0;
-}
+});
 
 /** Days already weighed in the app keep their weighing: no duplicates. */
-async function confirmWeighings(): Promise<void> {
+const confirmWeighings = guarded(async (): Promise<void> => {
   const { db } = await openAppDatabase();
   const known = new Set(
     session.weighings.value.filter((w) => w.weightKg !== undefined).map((w) => w.date),
@@ -170,9 +174,9 @@ async function confirmWeighings(): Promise<void> {
   await session.reloadWeighings();
   weighings.value = [];
   message.value = count === 0 ? t('importCsv.weightsAlready') : t('importCsv.weightsDone', count);
-}
+});
 
-async function confirmLoads(): Promise<void> {
+const confirmLoads = guarded(async (): Promise<void> => {
   let count = 0;
   for (const load of loads.value) {
     const exerciseId = matches.value[load.exerciseName];
@@ -182,7 +186,7 @@ async function confirmLoads(): Promise<void> {
   }
   loads.value = [];
   message.value = t('importCsv.loadsDone', count);
-}
+});
 </script>
 
 <template>

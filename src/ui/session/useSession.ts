@@ -1279,6 +1279,8 @@ async function goBack(): Promise<void> {
  */
 async function finish(options: { auto?: boolean; endedAt?: number } = {}): Promise<void> {
   if (!active.value) return;
+  // A summary left open from an earlier session never stands for this one.
+  summary.value = undefined;
   const { db } = await openAppDatabase();
   const work = active.value.sets.filter((s) => !s.warmup);
   const cardioMinutes = await cardioMinutesOf(db, active.value.id);

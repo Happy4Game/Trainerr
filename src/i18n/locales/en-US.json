@@ -949,7 +949,8 @@
       "delete": "Delete this photo",
       "deleteConfirm": "Yes, delete for good",
       "link": "My gallery ({count} photo) | My gallery ({count} photos)",
-      "linkEmpty": "Open my gallery"
+      "linkEmpty": "Open my gallery",
+      "unreadable": "{count} photo could not be read (unsupported format?): the others are imported. | {count} photos could not be read (unsupported format?): the others are imported."
     },
     "camera": {
       "title": "Take a photo",
@@ -1318,7 +1319,8 @@
       "autoFinish": "Session closed by itself",
       "photoPoses": "Photos: guided poses and gallery",
       "privacyDecember": "Privacy: your photos stay with you",
-      "adviceDecember": "Advice written in advance, without AI"
+      "adviceDecember": "Advice written in advance, without AI",
+      "reliabilityDecember": "More reliable"
     },
     "items": {
       "mascotCheers": "A mascot comes to cheer you when you finish a session, beat a record, start your first set or pass the halfway mark, with confetti at the end of a session. It comes from behind the bottom bar, never over it.",
@@ -1395,7 +1397,7 @@
       "testSetQuestion": "After a test set, the app asks plainly: \"Too light? Could you have done 3 more reps?\"",
       "usualLoadsToday": "Already training? Note your usual loads right from Today, before your first session.",
       "photoGallery": "History › Body › My gallery: your photos month by month, with the sessions done at each photo.",
-      "photoImport": "Take a photo in front of the mirror or import those from your gallery, all at once. The date can be corrected.",
+      "photoImport": "Importing several photos: an unreadable photo no longer stops the others, and the app says so.",
       "photoCompare": "New \"Compare\" page: pick the two photos (or \"1, 3, 6 months ago\"), side by side, with a slider or a fade, and the weight change between them.",
       "cardioSessions": "Session › “Add cardio to my sessions”: pick the machine, the duration, and before or after the weights, with the advice of the studies for today's session.",
       "cardioLog": "During the session, log your cardio results: time, distance, speed, incline, level, cadence, heart rate and calories, depending on the machine.",
@@ -1454,7 +1456,11 @@
       "galleryCopiesRemoved": "The “Show my photos in the Photos app” option is gone: the copies already in the Trainerr album are removed.",
       "weeklyAdvice": "Today shows an advice of the week, with its source: it nudges you after a week without a session, spots a stalled exercise, or shows a “Getting started” card.",
       "moreTips": "4 new cards (sets per muscle, heavy or light, rest between sets, exercise order), and every health card now cites its source.",
-      "noServer": "Friend challenges and the AI coach are gone: no account anymore, nothing leaves your phone."
+      "noServer": "Friend challenges and the AI coach are gone: no account anymore, nothing leaves your phone.",
+      "splitMachine": "After the “45° or horizontal leg press?” question, the old machine can be starred or set up again.",
+      "errorsShown": "Export, sharing, CSV import, restore and data deletion now say when they fail, instead of doing nothing.",
+      "cameraStuck": "The camera no longer stays stuck on “Opening…”, and turns off when flipped while opening.",
+      "pastSessionEdit": "Past session: clearing a load no longer saves 0 kg, the date can no longer be in the future, and a session with only a note is kept."
     }
   },
   "data": {
@@ -2136,6 +2142,7 @@
     "csvUnknownWorkouts": "File format not recognised (Strong, Hevy or Trainerr).",
     "csvUnknownLoads": "File format not recognised (exercise, load_kg, reps).",
     "csvUnknownWeights": "File format not recognised (date, weight_kg).",
+    "unreadablePhoto": "This image cannot be read (unsupported format?). Try a JPEG or PNG photo.",
     "unexpected": "That didn't work. Try again; if it happens again, send us feedback from Settings."
   },
   "decor": {

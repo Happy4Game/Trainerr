@@ -11,7 +11,7 @@
 // Le dossier est vidé : relancer ensuite scripts/update-warmup-images.mjs pour
 // les dessins de l'échauffement articulaire.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -334,9 +334,12 @@ const raw = `https://raw.githubusercontent.com/everkinetic/data/${EVERKINETIC_CO
 const json = async (url) => JSON.parse((await download(url)).toString('utf8'));
 const fileBase = (exerciseId) => exerciseId.replace(/[^\w-]/g, '_');
 
-// Empty the folder without removing it: a running dev server keeps watching it.
-mkdirSync(imageDir, { recursive: true });
-for (const file of readdirSync(imageDir)) rmSync(resolve(imageDir, file));
+// The drawings are made in a staging folder: the app's folder only changes once
+// they all succeeded, so a failed run leaves the app's images as they were.
+const staged = join(work, 'out');
+mkdirSync(staged, { recursive: true });
+/** The stretching drawings (st-*.png, Wikimedia Commons) are not made here: they stay. */
+const kept = (file) => file.startsWith('st-');
 const output = {};
 
 /** Reduces a drawing to a light PNG: 480 px wide, 8 shades of grey. */
@@ -353,7 +356,7 @@ function toPng(input, file) {
     '-colors',
     '8',
     '-strip',
-    `png8:${resolve(imageDir, file)}`,
+    `png8:${resolve(staged, file)}`,
   ]);
 }
 
@@ -441,7 +444,7 @@ for (const [exerciseId, wgerId] of Object.entries(WGER)) {
   for (const [index, image] of selected.entries()) {
     const url = image.thumbnails?.medium ?? image.image;
     const file = `${fileBase(exerciseId)}-${index + 1}${extname(new URL(url).pathname)}`;
-    writeFileSync(resolve(imageDir, file), await download(url));
+    writeFileSync(resolve(staged, file), await download(url));
     entries.push({
       file,
       license: WGER_LICENSES[image.license].name,
@@ -458,6 +461,12 @@ for (const [exerciseId, wgerId] of Object.entries(WGER)) {
   };
 }
 
+// Every drawing is ready: the folder is emptied (not removed, a running dev
+// server keeps watching it), the stretching drawings kept, and the new ones copied.
+mkdirSync(imageDir, { recursive: true });
+for (const file of readdirSync(imageDir)) if (!kept(file)) rmSync(resolve(imageDir, file));
+for (const file of readdirSync(staged))
+  copyFileSync(resolve(staged, file), resolve(imageDir, file));
 rmSync(work, { recursive: true, force: true });
 writeFileSync(
   resolve(root, 'src/data/catalog/exercise-images.json'),

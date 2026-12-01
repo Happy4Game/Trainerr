@@ -13,6 +13,11 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: 'reliabilityDecember',
+    date: '2026-12-01',
+    items: ['splitMachine', 'errorsShown', 'photoImport', 'cameraStuck', 'pastSessionEdit'],
+  },
+  {
     id: 'adviceDecember',
     date: '2026-12-01',
     items: ['weeklyAdvice', 'moreTips', 'noServer'],

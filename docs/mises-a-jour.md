@@ -1,10 +1,10 @@
 # Mises à jour automatiques de l'appli Android
 
-À chaque push sur `main`, GitHub construit un APK **signé**, le publie comme [GitHub Release](https://docs.github.com/fr/repositories/releasing-projects-on-github/about-releases) (APK + `latest.json`), et l'appli installée sur le téléphone le propose au démarrage.
+À chaque push sur `main`, une fois la CI au vert, GitHub construit un APK **signé**, le publie comme [GitHub Release](https://docs.github.com/fr/repositories/releasing-projects-on-github/about-releases) (APK + `latest.json`), et l'appli installée sur le téléphone le propose au démarrage.
 
 ```text
-push sur main ──► workflow « Publier l'APK » ──► Release v1.0.<n> (trainerr-1.0.<n>.apk, latest.json)
-                                                        │
+push sur main ──► CI verte ──► workflow « Publier l'APK » ──► Release v1.0.<n> (trainerr-1.0.<n>.apk, latest.json)
+                                                                    │
 appli au démarrage (1 fois par jour) ──► API GitHub « latest » ──► versionCode plus grand ? ──► « Télécharger et installer »
 ```
 

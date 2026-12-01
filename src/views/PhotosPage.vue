@@ -49,6 +49,8 @@ const pose = ref<PhotoPose | 'all'>('all');
 /** The photos of another pose slide in from the side of its tab. */
 const { swap, settle } = useSwapDirection(pose, ['all', ...PHOTO_POSES]);
 const busy = ref(false);
+/** Photos of an import that could not be read. */
+const importNote = ref<string>();
 const opened = ref<string>();
 const camera = ref(false);
 const router = useRouter();
@@ -89,18 +91,26 @@ async function importFiles(event: Event): Promise<void> {
   input.value = '';
   if (files.length === 0) return;
   busy.value = true;
+  importNote.value = undefined;
+  let failed = 0;
   try {
     const today = todayIso();
+    // A photo the phone cannot read (HEIC…) does not stop the others: it is counted.
     for (const file of files) {
-      await body.add({
-        date: importedPhotoDate(file.lastModified, today),
-        measurements: {},
-        photo: await readPhoto(file),
-        ...(pose.value === 'all' ? {} : { pose: pose.value }),
-      });
+      try {
+        await body.add({
+          date: importedPhotoDate(file.lastModified, today),
+          measurements: {},
+          photo: await readPhoto(file),
+          ...(pose.value === 'all' ? {} : { pose: pose.value }),
+        });
+      } catch {
+        failed++;
+      }
     }
   } finally {
     busy.value = false;
+    if (failed > 0) importNote.value = t('body.gallery.unreadable', failed);
   }
 }
 
@@ -141,6 +151,7 @@ function compare(photo?: Photo): void {
         </label>
       </div>
       <p class="hint">{{ t('body.gallery.tip') }}</p>
+      <p v-if="importNote" role="alert">{{ importNote }}</p>
 
       <ion-segment
         :value="pose"
