@@ -1122,7 +1122,6 @@
     "source": "Source:",
     "disclaimer": "These cards do not replace the advice of a coach, a doctor or a physiotherapist.",
     "status": {
-      "toSource": "Source to be added before the app is released.",
       "coachReview": "Field experience, to be proofread by a coach.",
       "internal": "Rule of the app's progression engine."
     },
@@ -1152,7 +1151,7 @@
       },
       "repsInReserve": {
         "title": "Keep 1 to 2 reps in reserve",
-        "body": "End your sets feeling you could still do 1 or 2 reps, without going to failure every time."
+        "body": "End your sets feeling you could still do 1 or 2 reps. Going to failure on every set does not build more muscle, and tires you more."
       },
       "progression": {
         "title": "When to add weight",
@@ -1176,11 +1175,11 @@
       },
       "soreness": {
         "title": "Soreness or pain?",
-        "body": "Soreness is diffuse and goes away in 2 to 3 days. Sharp pain, joint pain or pain at rest is not normal: stop and ask for advice."
+        "body": "Soreness is diffuse, peaks 1 to 3 days after the session and fades within a few days. Sharp pain, in a joint or at rest, is not normal: stop and ask for advice."
       },
       "sleep": {
         "title": "Rest is part of the program",
-        "body": "Sleep and at least one full rest day a week help muscles recover and grow."
+        "body": "Sleep at least 7 hours a night, as sleep doctors recommend, and keep at least one day without a session each week (the planner does it for you)."
       },
       "kneeCracking": {
         "title": "Cracking knees",
@@ -1209,6 +1208,22 @@
       "splitOrFullBody": {
         "title": "Full body or split?",
         "body": "At equal volume, both build as much muscle and strength. Frequency matters little as long as the weekly volume is the same: pick the program you like and will stick to, working each muscle about twice a week."
+      },
+      "setsPerWeek": {
+        "title": "How many sets per muscle?",
+        "body": "Aim for at least 10 sets per muscle per week: that is where muscle grows most. Start lower as a beginner, and build up."
+      },
+      "heavyOrLight": {
+        "title": "Heavy or light?",
+        "body": "Light and heavy loads build as much muscle, if the sets go close to failure. Heavy loads build more strength."
+      },
+      "restBetweenSets": {
+        "title": "How long to rest between sets?",
+        "body": "On big exercises, 2 to 3 minutes of rest keep your load up, and bring more progress than one minute. The app's timer follows that rest."
+      },
+      "exerciseOrder": {
+        "title": "In which order?",
+        "body": "Start with the exercises that work the most muscles (leg press, presses, rows): you keep more strength for them. The app's sessions follow that order."
       }
     }
   },
@@ -1302,7 +1317,8 @@
       "rirRest": "One tap, like with a coach",
       "autoFinish": "Session closed by itself",
       "photoPoses": "Photos: guided poses and gallery",
-      "privacyDecember": "Privacy: your photos stay with you"
+      "privacyDecember": "Privacy: your photos stay with you",
+      "adviceDecember": "Advice written in advance, without AI"
     },
     "items": {
       "mascotCheers": "A mascot comes to cheer you when you finish a session, beat a record, start your first set or pass the halfway mark, with confetti at the end of a session. It comes from behind the bottom bar, never over it.",
@@ -1435,7 +1451,10 @@
       "zeroRepRecord": "A failed attempt at 0 reps no longer counts as a record.",
       "googleBackup": "On Android, you can back up your progress (sessions, loads, program) to your Google account, encrypted with your phone's screen lock. Only you can access it. Off until you say yes.",
       "photosStay": "Your photos, weighings and measurements never go to the Google backup nor to Google Photos.",
-      "galleryCopiesRemoved": "The “Show my photos in the Photos app” option is gone: the copies already in the Trainerr album are removed."
+      "galleryCopiesRemoved": "The “Show my photos in the Photos app” option is gone: the copies already in the Trainerr album are removed.",
+      "weeklyAdvice": "Today shows an advice of the week, with its source: it nudges you after a week without a session, spots a stalled exercise, or shows a “Getting started” card.",
+      "moreTips": "4 new cards (sets per muscle, heavy or light, rest between sets, exercise order), and every health card now cites its source.",
+      "noServer": "Friend challenges and the AI coach are gone: no account anymore, nothing leaves your phone."
     }
   },
   "data": {
@@ -1710,53 +1729,6 @@
     "records": "{count} record beaten | {count} records beaten",
     "footer": "Made with Trainerr",
     "cardTitle": "Share my month"
-  },
-  "friends": {
-    "title": "Challenges with friends",
-    "privacy": "Optional. Only your nickname, your number of sessions this week and your regularity are sent to the server. Your loads stay on your phone, unless you choose to share your records.",
-    "serverHelp": "To challenge your friends, enter the address of your group's Trainerr server.",
-    "server": "Server address",
-    "saveServer": "Save the server",
-    "pseudo": "Nickname",
-    "createAccount": "Create my account",
-    "code": "Code to share: {code}",
-    "sessions": "{count} session | {count} sessions",
-    "weeks": "{count} week on pace | {count} weeks on pace",
-    "noGroup": "You are not in any group yet.",
-    "groupName": "Name of the new group",
-    "create": "Create",
-    "joinCode": "Group code",
-    "join": "Join",
-    "shareRecords": "Share my records (loads) with my groups",
-    "refresh": "Refresh",
-    "deleteAccount": "Delete my account",
-    "deleteConfirm": "Your account, your empty groups and your stats will be erased from the server. Your sessions stay on your phone.",
-    "deleteYes": "Yes, delete",
-    "errors": {
-      "network": "Server unreachable. Check your connection or the server address.",
-      "unknown_code": "No group matches this code.",
-      "invalid_name": "The name must be 1 to 40 characters long.",
-      "url": "The address must start with http:// or https://.",
-      "other": "The server returned an error. Try again later."
-    }
-  },
-  "advice": {
-    "title": "AI coach advice",
-    "consent": "To answer you, the summary of your last 7 days (exercises, loads, reported discomforts) will be sent to your Trainerr server, then to Claude, Anthropic's AI. Neither your name nor your body measurements are sent.",
-    "seeSummary": "See what will be sent",
-    "agree": "I agree to send this summary",
-    "question": "Your question (optional)",
-    "ask": "Ask for advice",
-    "loading": "The coach is thinking…",
-    "warning": "Advice generated by an AI: it can be wrong and does not replace a health professional.",
-    "withdraw": "Withdraw my consent",
-    "errors": {
-      "network": "Server unreachable. Try again when you have a connection.",
-      "daily_limit": "You reached today's number of advice requests. Come back tomorrow!",
-      "refused": "The coach cannot answer this question. Rephrase it or ask a professional.",
-      "unavailable": "The AI coach is unavailable right now. Try again later.",
-      "other": "Something went wrong. Try again later."
-    }
   },
   "picker": {
     "cancel": "Cancel",
@@ -2233,5 +2205,21 @@
     "foundHelp": "A Google backup of your progress from {date} is on this phone. Your photos are not in it: they never leave your old phone.",
     "restore": "Restore my progress",
     "fresh": "Start from scratch"
+  },
+  "weeklyAdvice": {
+    "title": "Advice of the week",
+    "more": "All the “Getting started” cards",
+    "comeBack": {
+      "title": "Back at it?",
+      "body": "Your last session was {days} days ago. Even a short session counts: any activity beats none."
+    },
+    "stalled": {
+      "title": "{exercise}: a plateau",
+      "body": "You have not beaten your best for {sessions} sessions. Aim for one more rep before adding weight, or add one set a week for that muscle."
+    },
+    "onPace": {
+      "title": "You keep the pace",
+      "body": "{weeks} weeks in a row at the planned pace. Regularity is what brings progress."
+    }
   }
 }

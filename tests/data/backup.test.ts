@@ -144,13 +144,17 @@ describe('progression backup (Google backup)', () => {
       photo: 'data:image/jpeg;base64,BODY',
       pose: 'front',
     });
+    // Left by the friends server, removed in December 2026.
+    const legacy = {
+      serverUrl: 'https://example.org',
+      account: { name: 'Léa', token: 'secret-token' },
+    };
     await saveSettings(db, {
       ...DEFAULT_SETTINGS,
       model: 'ppl',
       onboarded: true,
       discomforts: [{ date: '2026-10-24', zone: 'knee' }],
-      serverUrl: 'https://example.org',
-      account: { name: 'Léa', token: 'secret-token' },
+      ...legacy,
     });
   });
 

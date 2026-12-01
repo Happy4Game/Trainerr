@@ -15,8 +15,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # Le serveur optionnel a ses propres dépendances, vérifiées par « Types ».
-      - run: npm ci --prefix server
       - name: Lint
         run: npm run lint
       - name: Types

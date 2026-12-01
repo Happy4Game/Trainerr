@@ -17,7 +17,7 @@
     "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
     "android:export": "npm run android:apk && node scripts/export-apk.mjs",
     "ios:sync": "npm run build && cap sync ios",
-    "typecheck": "vue-tsc --noEmit && tsc -p server/tsconfig.json",
+    "typecheck": "vue-tsc --noEmit",
     "lint": "eslint . && prettier --check .",
     "lint:fix": "eslint . --fix && prettier --write .",
     "test": "vitest run",

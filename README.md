@@ -62,7 +62,7 @@ et ajuste la suite à chaque série. Tout reste sur ton téléphone.
 - **Navigation en 5 onglets** : Aujourd'hui, Séance, Planning, Catalogue et Progrès (séances passées, stats et corps).
 - **Suivi du corps** (Progrès, segment Corps) : pesée du jour ou d'une date passée, courbe sur 3 mois et tendance par semaine, mensurations et photos. Les photos se prennent **dans l'appli** : aperçu dans un cadre, cinq poses à tenir (face, profil, dos, biceps de face, biceps de dos) avec leur silhouette dessinée sur la caméra et comment se placer, caméra avant ou arrière, retardateur, et la dernière photo de la même pose en transparence pour se placer au même endroit. Les photos restent dans la base de l'appli et **ne quittent jamais le téléphone** : ni Google Photos, ni sauvegarde Google (seulement le fichier que tu exportes toi-même). Chaque photo **s'ouvre en grand** (flèches, glissement, zoom), et la page **Comparer** met deux photos de la même pose côte à côte, avec un curseur ou en fondu, avec les semaines, les séances et l'écart de poids entre les deux (raccourcis « il y a 1, 3, 6 mois »). Sur Android, **« Importer depuis Health Connect »** récupère les pesées de ta balance connectée, de Samsung Health ou de Google Fit (lecture seule, [docs/health-connect.md](docs/health-connect.md)) ; sinon, elles s'importent en CSV ([docs/import.md](docs/import.md#mes-pesées)).
 - Badges, récap du mois à partager.
-- **Défis entre amis** et **conseils d'un coach IA**, optionnels, via un petit serveur ([server/](server/README.md)).
+- **Conseil de la semaine** sur Aujourd'hui : écrit à l'avance et sourcé, sans IA. Il relance après une semaine sans séance, signale un exercice qui stagne, salue la régularité, ou sinon montre une des 22 fiches **Bien débuter** (chacune avec sa source). Aucun serveur, aucun compte : rien ne quitte le téléphone, à part la recherche de mises à jour sur GitHub.
 
 ### Pour tous
 
@@ -136,7 +136,7 @@ Pour l'installer sur ton iPhone avec un compte Apple gratuit (via Xcode sur un M
 
 | Commande                | Ce qu'elle vérifie                                                 |
 | ----------------------- | ------------------------------------------------------------------ |
-| `npm test`              | Tests unitaires : règles métier, migrations de la base, serveur    |
+| `npm test`              | Tests unitaires : règles métier, migrations de la base             |
 | `npm run test:coverage` | Pareil, avec la couverture (seuil : 90 % des lignes du domaine)    |
 | `npm run test:e2e`      | Parcours complets dans un vrai navigateur (Playwright)             |
 | `npm run lint`          | Style et erreurs courantes (ESLint, Prettier)                      |
@@ -158,7 +158,6 @@ Un hook Git (Husky) lance le lint, les types, les traductions et les tests avant
 | `src/data/`             | Base SQLite, migrations, catalogue, traductions des consignes.                                          |
 | `src/views/`, `src/ui/` | Écrans et composants Vue / Ionic, sans règle métier.                                                    |
 | `src/i18n/`             | Textes de l'interface, un fichier par langue.                                                           |
-| `server/`               | Serveur optionnel (défis entre amis, conseils IA).                                                      |
 | `tests/`, `e2e/`        | Tests unitaires (Vitest) et de bout en bout (Playwright).                                               |
 | `docs/adr/`             | Les décisions techniques et leurs raisons.                                                              |
 

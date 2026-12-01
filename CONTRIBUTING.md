@@ -78,7 +78,6 @@ Le hook Git lance déjà le lint, les types, les traductions et les tests unitai
 | Une règle de `src/domain/`    | Test unitaire dans `tests/domain/`, cas limites compris          |
 | Un dépôt ou une migration     | Test dans `tests/data/` sur une vraie base SQLite en mémoire     |
 | Un parcours visible à l'écran | Test de bout en bout dans `e2e/`, comme le ferait un utilisateur |
-| Le serveur                    | Test dans `server/tests/`                                        |
 
 - **Couverture** : au moins 90 % des lignes du domaine (`npm run test:coverage`).
 - **Aucun test instable** : un test de bout en bout doit passer à chaque fois. Lance-le plusieurs fois avant de pousser :

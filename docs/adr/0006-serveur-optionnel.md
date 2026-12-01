@@ -1,6 +1,12 @@
 # 0006 — Serveur optionnel : défis et conseil IA
 
-Date : 2026-10-25 · Statut : accepté
+Date : 2026-10-25 · Statut : **abandonné le 2026-12-01**
+
+## Abandon (2026-12-01)
+
+Thibaut ne veut ni serveur d'amis ni conseils par IA. Le dossier `server/`, la page Défis entre amis et la carte du coach IA sont retirés ; les réglages du compte (`serverUrl`, `account`, `shareRecords`, `aiConsent`) sont effacés du téléphone à la première lecture. Les conseils sont désormais écrits à l'avance, chacun avec sa source (`src/domain/weeklyAdvice.ts`, `src/data/content/tips.ts`). Plus aucun appel réseau, à part la recherche de mises à jour sur GitHub.
+
+La décision d'origine reste ci-dessous pour l'historique.
 
 ## Contexte
 

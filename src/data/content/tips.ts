@@ -1,9 +1,9 @@
 /**
  * "Bien débuter" cards (SPEC.md). Texts live in the translation files
- * (`tips.<id>.title` / `.body`). A card marked `toSource` must receive a
- * verified source before the app is released.
+ * (`tips.items.<id>.title` / `.body`). Every health or training card cites
+ * a source (src/data/content/sources.ts): the Today tab shows one per week.
  */
-import { WARMUP_SOURCE_IDS } from './sources';
+import { ORDER_SOURCE_IDS, WARMUP_SOURCE_IDS } from './sources';
 
 export interface Tip {
   readonly id: string;
@@ -18,7 +18,7 @@ export interface Tip {
     | 'motivation'
     | 'etiquette';
   readonly sourceIds: readonly string[];
-  readonly status: 'sourced' | 'toSource' | 'coachReview' | 'internal' | 'none';
+  readonly status: 'sourced' | 'coachReview' | 'internal' | 'none';
 }
 
 export const TIPS: readonly Tip[] = [
@@ -30,8 +30,17 @@ export const TIPS: readonly Tip[] = [
     status: 'sourced',
   },
   { id: 'benchElbows', theme: 'technique', sourceIds: ['barbend', 'cressey'], status: 'sourced' },
-  { id: 'repsInReserve', theme: 'effort', sourceIds: [], status: 'toSource' },
+  { id: 'repsInReserve', theme: 'effort', sourceIds: ['refalo2023'], status: 'sourced' },
   { id: 'progression', theme: 'progression', sourceIds: [], status: 'internal' },
+  { id: 'setsPerWeek', theme: 'programme', sourceIds: ['schoenfeld2017'], status: 'sourced' },
+  {
+    id: 'heavyOrLight',
+    theme: 'effort',
+    sourceIds: ['schoenfeld2017load', 'schoenfeld2021'],
+    status: 'sourced',
+  },
+  { id: 'restBetweenSets', theme: 'effort', sourceIds: ['schoenfeld2016rest'], status: 'sourced' },
+  { id: 'exerciseOrder', theme: 'programme', sourceIds: [...ORDER_SOURCE_IDS], status: 'sourced' },
   { id: 'frequency', theme: 'programme', sourceIds: ['schoenfeld2016', 'sbs'], status: 'sourced' },
   { id: 'machines', theme: 'programme', sourceIds: ['haugen2023'], status: 'sourced' },
   {
@@ -50,8 +59,8 @@ export const TIPS: readonly Tip[] = [
   { id: 'cardioIntensity', theme: 'health', sourceIds: ['cdcIntensity'], status: 'sourced' },
   { id: 'protein', theme: 'nutrition', sourceIds: ['morton2018'], status: 'sourced' },
   { id: 'collagen', theme: 'nutrition', sourceIds: ['collagen'], status: 'sourced' },
-  { id: 'soreness', theme: 'recovery', sourceIds: [], status: 'toSource' },
-  { id: 'sleep', theme: 'recovery', sourceIds: [], status: 'toSource' },
+  { id: 'soreness', theme: 'recovery', sourceIds: ['cheung2003'], status: 'sourced' },
+  { id: 'sleep', theme: 'recovery', sourceIds: ['watson2015'], status: 'sourced' },
   { id: 'kneeCracking', theme: 'health', sourceIds: ['bjsm2024'], status: 'sourced' },
   { id: 'photo', theme: 'motivation', sourceIds: [], status: 'none' },
   { id: 'etiquette', theme: 'etiquette', sourceIds: [], status: 'none' },

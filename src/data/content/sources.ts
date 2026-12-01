@@ -196,6 +196,34 @@ export const SOURCES: readonly Source[] = [
     url: 'https://powerliftingtechnique.com/phul-workout-program-power-hypertrophy-upper-lower/',
     theme: 'models',
   },
+  {
+    id: 'refalo2023',
+    label:
+      'Refalo et al., 2023 — aller ou non jusqu’à l’échec : effet sur le muscle (Sports Medicine)',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/36334240/',
+    theme: 'programme',
+  },
+  {
+    id: 'schoenfeld2016rest',
+    label:
+      'Schoenfeld et al., 2016 — 3 min de repos entre les séries contre 1 min (Journal of Strength and Conditioning Research)',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/26605807/',
+    theme: 'programme',
+  },
+  {
+    id: 'cheung2003',
+    label:
+      'Cheung, Hume & Maxwell, 2003 — les courbatures : durée et prise en charge (Sports Medicine)',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/12617692/',
+    theme: 'health',
+  },
+  {
+    id: 'watson2015',
+    label:
+      'Watson et al., 2015 — durée de sommeil recommandée chez l’adulte, consensus AASM et SRS (Journal of Clinical Sleep Medicine)',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/25979105/',
+    theme: 'health',
+  },
 ];
 
 /** The "Warm up" tip follows these. */

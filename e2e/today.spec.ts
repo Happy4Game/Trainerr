@@ -130,3 +130,19 @@ test('the Session page offers the same swap as Today', async ({ page }) => {
   await day.getByRole('button', { name: 'Reprendre Développé épaules machine' }).click();
   await expect(day.getByText('Développé épaules machine', { exact: true }).first()).toBeVisible();
 });
+
+test('the advice of the week is written in advance, with its source, and leads to every card', async ({
+  page,
+}) => {
+  await skipOnboarding(page);
+  await page.getByRole('tab', { name: "Aujourd'hui" }).click();
+  const card = page.locator('ion-card', { hasText: 'Conseil de la semaine' });
+  await expect(card).toBeVisible();
+  await expect(card.getByText('Source :')).toBeVisible();
+  await expect(card.getByRole('link').first()).toHaveAttribute('href', /^https:\/\//);
+  await card.getByRole('link', { name: 'Toutes les fiches « Bien débuter »' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Combien de repos entre les séries ?' }),
+  ).toBeVisible();
+  await expect(page.getByText('Source à ajouter')).toHaveCount(0);
+});

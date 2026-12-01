@@ -84,7 +84,7 @@ Le logo est l'haltère de [Lucide](https://lucide.dev/license) (ISC) en blanc su
 
 ## Bon à savoir
 
-- **Permissions** : Internet (serveur optionnel des défis et conseils, recherche de mises à jour), notifications et alarmes exactes (rappels, notification de séance et fin du repos), installation de paquets (mises à jour, toujours confirmées par Android). Le module SQLite déclare aussi la biométrie, utilisée seulement si on chiffre la base.
+- **Permissions** : Internet (recherche de mises à jour sur GitHub, seul appel réseau de l'appli), notifications et alarmes exactes (rappels, notification de séance et fin du repos), installation de paquets (mises à jour, toujours confirmées par Android). Le module SQLite déclare aussi la biométrie, utilisée seulement si on chiffre la base.
 - **Données** : la base SQLite native reste dans le stockage privé de l'appli. Une désinstallation l'efface : pense à la sauvegarde Google, à l'export ou à la sauvegarde chiffrée (Réglages → Mes données).
 - **Partage de fichiers** (`res/xml/file_paths.xml`) : le FileProvider n'ouvre que trois dossiers, les exports (`cache/exports`), la mise à jour téléchargée (`cache/updates`) et les photos que l'appareil photo prend pour le sélecteur de fichiers (`Pictures` du stockage de l'appli, vidé à chaque lancement).
 
@@ -99,5 +99,3 @@ La [sauvegarde automatique d'Android](https://developer.android.com/identity/dat
 - Limite : 25 Mo par appli. La progression seule pèse quelques centaines de Ko.
 
 Ne jamais élargir ces règles (voir AGENTS.md).
-
-- **Serveur optionnel** : depuis l'appli Android, l'origine est `https://localhost` ; elle fait partie des origines autorisées par défaut du serveur ([server/README.md](../server/README.md)), qui doit être en HTTPS.

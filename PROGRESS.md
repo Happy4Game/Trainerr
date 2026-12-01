@@ -135,11 +135,8 @@ Illustrations des mouvements : 209 fiches, dessins Everkinetic (CC BY-SA 4.0), w
 
 ## Étape 8 — Connecté (sans la montre)
 
-- Serveur optionnel `server/` (Node 24, SQLite) : comptes sans e-mail, groupes avec code à 6 caractères, classement à la régularité, records partagés seulement si l'utilisateur l'accepte, suppression du compte. Voir [server/README.md](server/README.md) et [ADR 0006](docs/adr/0006-serveur-optionnel.md).
-- Page **Défis entre amis** (Réglages) ; synchronisation en arrière-plan à la fin de chaque séance.
-- Carte **Conseil du coach IA** sur Aujourd'hui : accord explicite et retirable, texte exact visible avant l'envoi, question facultative, mention « conseil généré par une IA », limite quotidienne. Claude Opus 5.5 côté serveur, la clé de l'API ne quitte pas le serveur.
+- **Retiré le 1er décembre 2026** (décision de Thibaut) : le serveur des défis entre amis et la carte de conseil par IA. Remplacés par le **conseil de la semaine**, écrit à l'avance et sourcé (`src/domain/weeklyAdvice.ts`). Voir [ADR 0006](docs/adr/0006-serveur-optionnel.md).
 - Montre connectée : reportée (demande de Thibaut).
-- **À décider** : où héberger le serveur, et qui paie la clé de l'API Claude.
 
 ## Étape 9 — Finition (en partie)
 

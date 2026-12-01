@@ -1,6 +1,7 @@
 import { AppError } from '@/domain/appError';
 import { restsBefore } from '@/domain/restTaken';
 import type { SqlDatabase, SqlValue } from '../sqlite/database';
+import { OBSOLETE_SETTINGS } from './settingsRepository';
 import { latestSchemaVersion } from '../sqlite/migrations';
 import { sqlLiteral as q } from '../sqlite/sqlLiteral';
 
@@ -54,8 +55,8 @@ export async function exportBackup(db: SqlDatabase, now = new Date()): Promise<B
 
 /** Never in the Google backup: body photos, weighings, measurements. */
 const BODY_TABLES: readonly string[] = ['body_measurement'];
-/** Settings that never leave the phone in the Google backup: health and the account. */
-const PRIVATE_SETTINGS = ['discomforts', 'account', 'serverUrl', 'photosInGallery'];
+/** Settings that never leave the phone in the Google backup: health, and old server ones. */
+const PRIVATE_SETTINGS = ['discomforts', 'photosInGallery', ...OBSOLETE_SETTINGS];
 
 /**
  * The progression only, for the Google backup the user agreed to: sessions,

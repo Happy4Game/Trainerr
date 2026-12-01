@@ -207,3 +207,28 @@ describe('body photos', () => {
     expect((await listMeasurements(db)).at(-1)).toMatchObject({ pose, date: '2026-11-21' });
   });
 });
+
+describe('settings of the removed friends server', () => {
+  it('are taken off the phone at the first read, the rest kept', async () => {
+    const { getSettings } = await import('@/data/repositories/settingsRepository');
+    const old = {
+      model: 'ppl',
+      serverUrl: 'https://example.org',
+      account: { name: 'Léa', token: 'secret-token' },
+      shareRecords: true,
+      aiConsent: true,
+    };
+    await db.run('INSERT INTO app_meta (key, value) VALUES (?, ?)', [
+      'settings',
+      JSON.stringify(old),
+    ]);
+    const settings = await getSettings(db);
+    expect(settings.model).toBe('ppl');
+    expect(settings).not.toHaveProperty('account');
+    expect(settings).not.toHaveProperty('aiConsent');
+    const rows = await db.query<{ value: string }>(
+      "SELECT value FROM app_meta WHERE key = 'settings'",
+    );
+    expect(rows[0]?.value).toBe(JSON.stringify({ model: 'ppl' }));
+  });
+});
