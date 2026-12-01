@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { IonLabel, IonPage, IonRouterOutlet, IonTabBar, IonTabButton, IonTabs } from '@ionic/vue';
 import { BookOpen, CalendarDays, Dumbbell, Sun, TrendingUp } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -127,13 +126,5 @@ ion-tab-button ion-label {
   border-radius: 50%;
   background: var(--ion-color-success);
   box-shadow: 0 0 0 2px var(--ion-tab-bar-background, #fff);
-}
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }
 </style>

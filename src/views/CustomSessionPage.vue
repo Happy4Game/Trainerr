@@ -1,20 +1,10 @@
 <script setup lang="ts">
-import {
-  IonBackButton,
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonInput,
-  IonPage,
-  IonTitle,
-  IonToolbar,
-  useIonRouter,
-} from '@ionic/vue';
+import { useExerciseName } from '@/ui/useExerciseName';
+import { useIonRouter } from '@ionic/vue';
 import { ArrowDown, ArrowUp, Minus, Plus, X } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { illustrationFor } from '@/data/catalog/exerciseImages';
+import { thumbnailOf } from '@/data/catalog/exerciseImages';
 import type { CustomSession } from '@/data/repositories/settingsRepository';
 import { newId } from '@/data/repositories/sessionRepository';
 import ExercisePicker from '@/ui/ExercisePicker.vue';
@@ -27,7 +17,7 @@ import { updateSettings, useSettings } from '@/ui/useSettings';
 /** Creates ("new") or edits a session made by the user. */
 const props = defineProps<{ id: string }>();
 
-const { t, n, locale } = useI18n();
+const { t, n } = useI18n();
 const { settings } = useSettings();
 const session = useSession();
 const router = useIonRouter();
@@ -52,14 +42,7 @@ watch(
   { immediate: true },
 );
 
-const nameOf = (id: string) => {
-  const e = session.entryOf(id)?.exercise;
-  return e ? (locale.value.startsWith('fr') ? e.name : e.nameEn) : id;
-};
-const thumbnailOf = (id: string) => {
-  const image = illustrationFor(id)?.images[0];
-  return image ? `${import.meta.env.BASE_URL}exercise-images/${image.file}` : undefined;
-};
+const { nameOf } = useExerciseName();
 /** An isolation placed before the compound of its muscle: said, and fixable in one tap. */
 const chosen = computed(() =>
   exerciseIds.value
@@ -413,13 +396,5 @@ async function remove(): Promise<void> {
   padding: 12px;
   border: 1px solid var(--ion-color-danger);
   border-radius: var(--app-radius-small);
-}
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }
 </style>

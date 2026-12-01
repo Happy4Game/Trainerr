@@ -1,19 +1,6 @@
 <script setup lang="ts">
-import {
-  IonButton,
-  IonButtons,
-  IonChip,
-  IonContent,
-  IonHeader,
-  IonInput,
-  IonModal,
-  IonSegment,
-  IonSegmentButton,
-  IonLabel,
-  IonTitle,
-  IonToggle,
-  IonToolbar,
-} from '@ionic/vue';
+import RirPicker from './RirPicker.vue';
+import AppModal from '@/ui/AppModal.vue';
 import { Minus, Plus } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -21,7 +8,6 @@ import type { StoredSet } from '@/data/repositories/sessionRepository';
 import { stepDown, stepUp } from '@/domain/loadSteps';
 import type { Difficulty } from '@/domain/types';
 import { useUnits } from '@/ui/useUnits';
-import { useRirText } from './useRirText';
 import { useSession } from './useSession';
 import ExercisePicker from '@/ui/ExercisePicker.vue';
 
@@ -37,8 +23,6 @@ const DIFFICULTIES: readonly Difficulty[] = ['easy', 'ok', 'hard', 'fail'];
 const { t, n } = useI18n();
 const session = useSession();
 const { symbol, toDisplay, fromInput } = useUnits();
-const rirText = useRirText();
-const RIR_VALUES = [0, 1, 2, 3, 4] as const;
 
 const load = ref(0);
 const reps = ref(0);
@@ -137,144 +121,121 @@ async function remove(): Promise<void> {
 </script>
 
 <template>
-  <ion-modal
-    :is-open="set !== undefined"
-    :initial-breakpoint="1"
-    :breakpoints="[0, 1]"
-    @did-dismiss="emit('close')"
+  <AppModal
+    :open="set !== undefined"
+    :title="t('setEdit.title')"
+    :close-label="t('picker.cancel')"
+    :sheet="1"
+    @close="emit('close')"
   >
-    <ion-header>
-      <ion-toolbar>
-        <ion-title>{{ t('setEdit.title') }}</ion-title>
-        <ion-buttons slot="end">
-          <ion-button @click="emit('close')">{{ t('picker.cancel') }}</ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
-    <ion-content class="ion-padding">
-      <p class="name">{{ name }}</p>
-      <div class="stepper">
-        <ion-button fill="outline" @click="setLoad(stepDown(steps, load) ?? load)">
-          <span class="visually-hidden">{{ t('session.lighter') }}</span>
-          <Minus :size="22" aria-hidden="true" />
-        </ion-button>
-        <ion-input
-          v-model="loadText"
-          class="value"
-          type="text"
-          inputmode="decimal"
-          fill="outline"
-          label-placement="stacked"
-          :label="t('setEdit.load', { unit: symbol })"
-        />
-        <ion-button fill="outline" @click="setLoad(stepUp(steps, load) ?? load)">
-          <span class="visually-hidden">{{ t('session.heavier') }}</span>
-          <Plus :size="22" aria-hidden="true" />
-        </ion-button>
-      </div>
-      <div class="stepper">
-        <ion-button fill="outline" @click="setReps(Math.max(0.5, parse(repsText) - 1 || 0.5))">
-          <span class="visually-hidden">{{ t('session.fewerReps') }}</span>
-          <Minus :size="22" aria-hidden="true" />
-        </ion-button>
-        <ion-input
-          v-model="repsText"
-          class="value"
-          type="text"
-          inputmode="decimal"
-          fill="outline"
-          label-placement="stacked"
-          :label="t('historyEdit.reps')"
-        />
-        <ion-button fill="outline" @click="setReps((parse(repsText) || 0) + 1)">
-          <span class="visually-hidden">{{ t('session.moreReps') }}</span>
-          <Plus :size="22" aria-hidden="true" />
-        </ion-button>
-      </div>
-      <p class="hint">{{ t('setEdit.typeHint') }}</p>
-      <p class="label">{{ t('session.howWasIt') }}</p>
-      <ion-segment
-        :value="difficulty"
-        @ion-change="difficulty = ($event.detail.value as Difficulty) ?? difficulty"
-      >
-        <ion-segment-button v-for="d in DIFFICULTIES" :key="d" :value="d">
-          <ion-label>{{ t(`difficulty.${d}`) }}</ion-label>
-        </ion-segment-button>
-      </ion-segment>
-
-      <fieldset class="rir">
-        <legend>{{ t('session.rir.label') }}</legend>
-        <ion-chip
-          v-for="value in RIR_VALUES"
-          :key="value"
-          :outline="rir !== value"
-          v-bind="rir === value ? { color: 'primary' } : {}"
-          role="radio"
-          :aria-checked="rir === value"
-          :aria-label="rirText(value)"
-          @click="rir = rir === value ? undefined : value"
-        >
-          <ion-label>{{ value === 4 ? '4+' : value }}</ion-label>
-        </ion-chip>
-      </fieldset>
+    <p class="name">{{ name }}</p>
+    <div class="stepper">
+      <ion-button fill="outline" @click="setLoad(stepDown(steps, load) ?? load)">
+        <span class="visually-hidden">{{ t('session.lighter') }}</span>
+        <Minus :size="22" aria-hidden="true" />
+      </ion-button>
       <ion-input
-        v-model="note"
-        class="note"
+        v-model="loadText"
+        class="value"
+        type="text"
+        inputmode="decimal"
         fill="outline"
         label-placement="stacked"
-        :label="t('session.setNote.label')"
-        :placeholder="t('session.setNote.placeholder')"
+        :label="t('setEdit.load', { unit: symbol })"
       />
+      <ion-button fill="outline" @click="setLoad(stepUp(steps, load) ?? load)">
+        <span class="visually-hidden">{{ t('session.heavier') }}</span>
+        <Plus :size="22" aria-hidden="true" />
+      </ion-button>
+    </div>
+    <div class="stepper">
+      <ion-button fill="outline" @click="setReps(Math.max(0.5, parse(repsText) - 1 || 0.5))">
+        <span class="visually-hidden">{{ t('session.fewerReps') }}</span>
+        <Minus :size="22" aria-hidden="true" />
+      </ion-button>
+      <ion-input
+        v-model="repsText"
+        class="value"
+        type="text"
+        inputmode="decimal"
+        fill="outline"
+        label-placement="stacked"
+        :label="t('historyEdit.reps')"
+      />
+      <ion-button fill="outline" @click="setReps((parse(repsText) || 0) + 1)">
+        <span class="visually-hidden">{{ t('session.moreReps') }}</span>
+        <Plus :size="22" aria-hidden="true" />
+      </ion-button>
+    </div>
+    <p class="hint">{{ t('setEdit.typeHint') }}</p>
+    <p class="label">{{ t('session.howWasIt') }}</p>
+    <ion-segment
+      :value="difficulty"
+      @ion-change="difficulty = ($event.detail.value as Difficulty) ?? difficulty"
+    >
+      <ion-segment-button v-for="d in DIFFICULTIES" :key="d" :value="d">
+        <ion-label>{{ t(`difficulty.${d}`) }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    <RirPicker v-model="rir" class="rir" />
+    <ion-input
+      v-model="note"
+      class="note"
+      fill="outline"
+      label-placement="stacked"
+      :label="t('session.setNote.label')"
+      :placeholder="t('session.setNote.placeholder')"
+    />
+    <ion-toggle
+      class="warmup-toggle"
+      :checked="warmup"
+      @ion-change="warmup = $event.detail.checked"
+    >
+      {{ t('setEdit.warmup') }}
+    </ion-toggle>
+    <p class="hint">{{ t('setEdit.warmupHint') }}</p>
+    <p v-if="invalid" class="invalid" role="alert">{{ t('setEdit.invalid') }}</p>
+    <ion-button expand="block" size="large" class="save" @click="save">
+      {{ t('setEdit.save') }}
+    </ion-button>
+    <section class="wrong-machine" :aria-label="t('setEdit.wrongMachine.title')">
+      <h3>{{ t('setEdit.wrongMachine.title') }}</h3>
       <ion-toggle
-        class="warmup-toggle"
-        :checked="warmup"
-        @ion-change="warmup = $event.detail.checked"
+        v-if="sameMachine.length > 1"
+        :checked="moveAll"
+        @ion-change="moveAll = $event.detail.checked"
       >
-        {{ t('setEdit.warmup') }}
+        {{ t('setEdit.wrongMachine.all', { count: sameMachine.length, name }) }}
       </ion-toggle>
-      <p class="hint">{{ t('setEdit.warmupHint') }}</p>
-      <p v-if="invalid" class="invalid" role="alert">{{ t('setEdit.invalid') }}</p>
-      <ion-button expand="block" size="large" class="save" @click="save">
-        {{ t('setEdit.save') }}
+      <ion-button expand="block" fill="outline" @click="pickingMachine = true">
+        {{ t('setEdit.wrongMachine.pick') }}
       </ion-button>
-      <section class="wrong-machine" :aria-label="t('setEdit.wrongMachine.title')">
-        <h3>{{ t('setEdit.wrongMachine.title') }}</h3>
-        <ion-toggle
-          v-if="sameMachine.length > 1"
-          :checked="moveAll"
-          @ion-change="moveAll = $event.detail.checked"
-        >
-          {{ t('setEdit.wrongMachine.all', { count: sameMachine.length, name }) }}
-        </ion-toggle>
-        <ion-button expand="block" fill="outline" @click="pickingMachine = true">
-          {{ t('setEdit.wrongMachine.pick') }}
-        </ion-button>
-        <ExercisePicker
-          :open="pickingMachine"
-          :title="t('setEdit.wrongMachine.pick')"
-          :exclude="set ? [set.exerciseId] : []"
-          :suggested="set ? session.sameMovement(set.exerciseId) : []"
-          @pick="pickMachine"
-          @close="onPickerClosed"
-        />
-      </section>
-      <ion-button
-        v-if="!confirmingDelete"
-        expand="block"
-        fill="clear"
-        color="danger"
-        @click="confirmingDelete = true"
-      >
-        {{ t('setEdit.delete') }}
+      <ExercisePicker
+        :open="pickingMachine"
+        :title="t('setEdit.wrongMachine.pick')"
+        :exclude="set ? [set.exerciseId] : []"
+        :suggested="set ? session.sameMovement(set.exerciseId) : []"
+        @pick="pickMachine"
+        @close="onPickerClosed"
+      />
+    </section>
+    <ion-button
+      v-if="!confirmingDelete"
+      expand="block"
+      fill="clear"
+      color="danger"
+      @click="confirmingDelete = true"
+    >
+      {{ t('setEdit.delete') }}
+    </ion-button>
+    <div v-else class="confirm" role="alertdialog" :aria-label="t('setEdit.delete')">
+      <p>{{ t('setEdit.deleteConfirm') }}</p>
+      <ion-button expand="block" color="danger" @click="remove">
+        {{ t('setEdit.deleteYes') }}
       </ion-button>
-      <div v-else class="confirm" role="alertdialog" :aria-label="t('setEdit.delete')">
-        <p>{{ t('setEdit.deleteConfirm') }}</p>
-        <ion-button expand="block" color="danger" @click="remove">
-          {{ t('setEdit.deleteYes') }}
-        </ion-button>
-      </div>
-    </ion-content>
-  </ion-modal>
+    </div>
+  </AppModal>
 </template>
 
 <style scoped>
@@ -309,22 +270,7 @@ async function remove(): Promise<void> {
   font-size: 0.85rem;
 }
 .rir {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
   margin: 14px 0 0;
-  padding: 0;
-  border: 0;
-}
-.rir legend {
-  margin-bottom: 4px;
-  font-weight: 600;
-}
-.rir ion-chip {
-  min-width: 48px;
-  min-height: 48px;
-  justify-content: center;
 }
 .note {
   margin-block-start: 12px;
@@ -335,14 +281,6 @@ async function remove(): Promise<void> {
 }
 .invalid {
   color: var(--ion-color-danger);
-}
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }
 .save {
   margin-block-start: 20px;

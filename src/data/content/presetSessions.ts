@@ -1,62 +1,37 @@
-import type { PresetModel, PresetSession } from '@/domain/presets';
+import type { PresetExercise, PresetModel, PresetSession } from '@/domain/presets';
+
+/** One exercise of a session: sets × [min, max] reps, rest in seconds, its place and why. */
+function ex(
+  exerciseId: string,
+  sets: number,
+  [min, max]: readonly [number, number],
+  restSeconds: number,
+  role: PresetExercise['role'],
+  why: string,
+  more: Pick<PresetExercise, 'alternatives' | 'perSide' | 'timed'> = {},
+): PresetExercise {
+  return { exerciseId, sets, reps: { min, max }, restSeconds, role, why, ...more };
+}
 
 /** Leg session, also the lower day of Upper / Lower. */
 const LEGS: PresetSession = {
   id: 'legs',
   exercises: [
-    {
-      exerciseId: 'Barbell_Squat',
+    ex('Barbell_Squat', 4, [5, 8], 180, 'mainCompound', 'squatFirst', {
       alternatives: ['Leg_Press', 'Hack_Squat'],
-      sets: 4,
-      reps: { min: 5, max: 8 },
-      restSeconds: 180,
-      role: 'mainCompound',
-      why: 'squatFirst',
-    },
-    {
-      exerciseId: 'Romanian_Deadlift',
-      sets: 3,
-      reps: { min: 8, max: 10 },
-      restSeconds: 150,
-      role: 'mainCompound',
-      why: 'rdlSecond',
-    },
-    {
-      exerciseId: 'Dumbbell_Lunges',
+    }),
+    ex('Romanian_Deadlift', 3, [8, 10], 150, 'mainCompound', 'rdlSecond'),
+    ex('Dumbbell_Lunges', 3, [10, 10], 120, 'secondaryCompound', 'lungesThird', {
       alternatives: ['Barbell_Walking_Lunge'],
-      sets: 3,
-      reps: { min: 10, max: 10 },
       perSide: true,
-      restSeconds: 120,
-      role: 'secondaryCompound',
-      why: 'lungesThird',
-    },
-    {
-      exerciseId: 'Leg_Extensions',
-      sets: 3,
-      reps: { min: 12, max: 15 },
-      restSeconds: 75,
-      role: 'isolation',
-      why: 'legExtensionAfterSquat',
-    },
-    {
-      exerciseId: 'Lying_Leg_Curls',
+    }),
+    ex('Leg_Extensions', 3, [12, 15], 75, 'isolation', 'legExtensionAfterSquat'),
+    ex('Lying_Leg_Curls', 3, [12, 15], 75, 'isolation', 'legCurlAfterRdl', {
       alternatives: ['Seated_Leg_Curl'],
-      sets: 3,
-      reps: { min: 12, max: 15 },
-      restSeconds: 75,
-      role: 'isolation',
-      why: 'legCurlAfterRdl',
-    },
-    {
-      exerciseId: 'Standing_Calf_Raises',
+    }),
+    ex('Standing_Calf_Raises', 3, [12, 15], 60, 'isolation', 'calvesLast', {
       alternatives: ['Seated_Calf_Raise'],
-      sets: 3,
-      reps: { min: 12, max: 15 },
-      restSeconds: 60,
-      role: 'isolation',
-      why: 'calvesLast',
-    },
+    }),
   ],
 };
 
@@ -72,50 +47,25 @@ export const PRESET_MODELS: readonly PresetModel[] = [
       {
         id: 'push',
         exercises: [
-          {
-            exerciseId: 'Barbell_Bench_Press_-_Medium_Grip',
+          ex('Barbell_Bench_Press_-_Medium_Grip', 4, [6, 8], 150, 'mainCompound', 'benchFirst', {
             alternatives: ['Dumbbell_Bench_Press', 'Leverage_Chest_Press'],
-            sets: 4,
-            reps: { min: 6, max: 8 },
-            restSeconds: 150,
-            role: 'mainCompound',
-            why: 'benchFirst',
-          },
-          {
-            exerciseId: 'Incline_Dumbbell_Press',
-            sets: 3,
-            reps: { min: 8, max: 10 },
-            restSeconds: 120,
-            role: 'secondaryCompound',
-            why: 'inclineSecond',
-          },
-          {
-            exerciseId: 'Machine_Shoulder_Military_Press',
-            alternatives: ['Dumbbell_Shoulder_Press'],
-            sets: 3,
-            reps: { min: 8, max: 10 },
-            restSeconds: 120,
-            role: 'secondaryCompound',
-            why: 'shoulderPressAfterChest',
-          },
-          {
-            exerciseId: 'Side_Lateral_Raise',
+          }),
+          ex('Incline_Dumbbell_Press', 3, [8, 10], 120, 'secondaryCompound', 'inclineSecond'),
+          ex(
+            'Machine_Shoulder_Military_Press',
+            3,
+            [8, 10],
+            120,
+            'secondaryCompound',
+            'shoulderPressAfterChest',
+            { alternatives: ['Dumbbell_Shoulder_Press'] },
+          ),
+          ex('Side_Lateral_Raise', 3, [12, 15], 75, 'isolation', 'lateralRaiseAfterPress', {
             alternatives: ['trainerr:machine-lateral-raise'],
-            sets: 3,
-            reps: { min: 12, max: 15 },
-            restSeconds: 75,
-            role: 'isolation',
-            why: 'lateralRaiseAfterPress',
-          },
-          {
-            exerciseId: 'Triceps_Pushdown',
+          }),
+          ex('Triceps_Pushdown', 3, [10, 12], 75, 'isolation', 'tricepsLast', {
             alternatives: ['Triceps_Pushdown_-_Rope_Attachment'],
-            sets: 3,
-            reps: { min: 10, max: 12 },
-            restSeconds: 75,
-            role: 'isolation',
-            why: 'tricepsLast',
-          },
+          }),
         ],
       },
     ],
@@ -126,50 +76,19 @@ export const PRESET_MODELS: readonly PresetModel[] = [
       {
         id: 'pull',
         exercises: [
-          {
-            exerciseId: 'Pullups',
+          ex('Pullups', 4, [6, 8], 150, 'mainCompound', 'pullupsFirst', {
             alternatives: ['trainerr:assisted-pullup', 'Wide-Grip_Lat_Pulldown'],
-            sets: 4,
-            reps: { min: 6, max: 8 },
-            restSeconds: 150,
-            role: 'mainCompound',
-            why: 'pullupsFirst',
-          },
-          {
-            exerciseId: 'Bent_Over_Barbell_Row',
+          }),
+          ex('Bent_Over_Barbell_Row', 3, [8, 10], 120, 'mainCompound', 'rowSecond', {
             alternatives: ['Leverage_Iso_Row', 'trainerr:diverging-seated-row'],
-            sets: 3,
-            reps: { min: 8, max: 10 },
-            restSeconds: 120,
-            role: 'mainCompound',
-            why: 'rowSecond',
-          },
-          {
-            exerciseId: 'Seated_Cable_Rows',
-            sets: 3,
-            reps: { min: 10, max: 12 },
-            restSeconds: 90,
-            role: 'secondaryCompound',
-            why: 'cableRowThird',
-          },
-          {
-            exerciseId: 'Face_Pull',
+          }),
+          ex('Seated_Cable_Rows', 3, [10, 12], 90, 'secondaryCompound', 'cableRowThird'),
+          ex('Face_Pull', 3, [12, 15], 60, 'isolation', 'facePullAfterRows', {
             alternatives: ['Reverse_Machine_Flyes'],
-            sets: 3,
-            reps: { min: 12, max: 15 },
-            restSeconds: 60,
-            role: 'isolation',
-            why: 'facePullAfterRows',
-          },
-          {
-            exerciseId: 'Dumbbell_Bicep_Curl',
+          }),
+          ex('Dumbbell_Bicep_Curl', 3, [10, 12], 75, 'isolation', 'curlLast', {
             alternatives: ['Hammer_Curls'],
-            sets: 3,
-            reps: { min: 10, max: 12 },
-            restSeconds: 75,
-            role: 'isolation',
-            why: 'curlLast',
-          },
+          }),
         ],
       },
     ],
@@ -181,48 +100,13 @@ export const PRESET_MODELS: readonly PresetModel[] = [
       {
         id: 'fullBodyBeginner',
         exercises: [
-          {
-            exerciseId: 'Leg_Press',
-            sets: 3,
-            reps: { min: 10, max: 10 },
-            restSeconds: 120,
-            role: 'mainCompound',
-            why: 'beginnerLegPress',
-          },
-          {
-            exerciseId: 'Leverage_Chest_Press',
-            sets: 3,
-            reps: { min: 10, max: 10 },
-            restSeconds: 120,
-            role: 'mainCompound',
-            why: 'beginnerChestPress',
-          },
-          {
-            exerciseId: 'Wide-Grip_Lat_Pulldown',
-            sets: 3,
-            reps: { min: 10, max: 10 },
-            restSeconds: 120,
-            role: 'mainCompound',
-            why: 'beginnerPulldown',
-          },
-          {
-            exerciseId: 'Leverage_Iso_Row',
+          ex('Leg_Press', 3, [10, 10], 120, 'mainCompound', 'beginnerLegPress'),
+          ex('Leverage_Chest_Press', 3, [10, 10], 120, 'mainCompound', 'beginnerChestPress'),
+          ex('Wide-Grip_Lat_Pulldown', 3, [10, 10], 120, 'mainCompound', 'beginnerPulldown'),
+          ex('Leverage_Iso_Row', 3, [10, 10], 90, 'secondaryCompound', 'beginnerRow', {
             alternatives: ['Seated_Cable_Rows', 'trainerr:diverging-seated-row'],
-            sets: 3,
-            reps: { min: 10, max: 10 },
-            restSeconds: 90,
-            role: 'secondaryCompound',
-            why: 'beginnerRow',
-          },
-          {
-            exerciseId: 'Plank',
-            sets: 3,
-            reps: { min: 30, max: 30 },
-            timed: true,
-            restSeconds: 60,
-            role: 'isolation',
-            why: 'plankLast',
-          },
+          }),
+          ex('Plank', 3, [30, 30], 60, 'isolation', 'plankLast', { timed: true }),
         ],
       },
     ],
@@ -233,60 +117,30 @@ export const PRESET_MODELS: readonly PresetModel[] = [
       {
         id: 'upper',
         exercises: [
-          {
-            exerciseId: 'Barbell_Bench_Press_-_Medium_Grip',
+          ex('Barbell_Bench_Press_-_Medium_Grip', 4, [6, 8], 150, 'mainCompound', 'upperBench', {
             alternatives: ['Dumbbell_Bench_Press', 'Leverage_Chest_Press'],
-            sets: 4,
-            reps: { min: 6, max: 8 },
-            restSeconds: 150,
-            role: 'mainCompound',
-            why: 'upperBench',
-          },
-          {
-            exerciseId: 'Bent_Over_Barbell_Row',
+          }),
+          ex('Bent_Over_Barbell_Row', 4, [6, 8], 150, 'mainCompound', 'upperRow', {
             alternatives: ['Leverage_Iso_Row', 'trainerr:diverging-seated-row'],
-            sets: 4,
-            reps: { min: 6, max: 8 },
-            restSeconds: 150,
-            role: 'mainCompound',
-            why: 'upperRow',
-          },
-          {
-            exerciseId: 'Machine_Shoulder_Military_Press',
-            alternatives: ['Dumbbell_Shoulder_Press'],
-            sets: 3,
-            reps: { min: 8, max: 10 },
-            restSeconds: 120,
-            role: 'secondaryCompound',
-            why: 'upperShoulderPress',
-          },
-          {
-            exerciseId: 'Wide-Grip_Lat_Pulldown',
+          }),
+          ex(
+            'Machine_Shoulder_Military_Press',
+            3,
+            [8, 10],
+            120,
+            'secondaryCompound',
+            'upperShoulderPress',
+            { alternatives: ['Dumbbell_Shoulder_Press'] },
+          ),
+          ex('Wide-Grip_Lat_Pulldown', 3, [8, 10], 120, 'secondaryCompound', 'upperPulldown', {
             alternatives: ['trainerr:assisted-pullup'],
-            sets: 3,
-            reps: { min: 8, max: 10 },
-            restSeconds: 120,
-            role: 'secondaryCompound',
-            why: 'upperPulldown',
-          },
-          {
-            exerciseId: 'Dumbbell_Bicep_Curl',
+          }),
+          ex('Dumbbell_Bicep_Curl', 3, [10, 12], 75, 'isolation', 'upperCurl', {
             alternatives: ['Hammer_Curls'],
-            sets: 3,
-            reps: { min: 10, max: 12 },
-            restSeconds: 75,
-            role: 'isolation',
-            why: 'upperCurl',
-          },
-          {
-            exerciseId: 'Triceps_Pushdown',
+          }),
+          ex('Triceps_Pushdown', 3, [10, 12], 75, 'isolation', 'upperTriceps', {
             alternatives: ['Triceps_Pushdown_-_Rope_Attachment'],
-            sets: 3,
-            reps: { min: 10, max: 12 },
-            restSeconds: 75,
-            role: 'isolation',
-            why: 'upperTriceps',
-          },
+          }),
         ],
       },
       // The lower day is the leg session.

@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { IonButton, IonContent, IonHeader, IonModal, IonTitle, IonToolbar } from '@ionic/vue';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { openAppDatabase } from '@/data/appDatabase';
-import { illustrationFor } from '@/data/catalog/exerciseImages';
+import { thumbnailOf } from '@/data/catalog/exerciseImages';
 import { exercisesWithSets, moveMachineData } from '@/data/repositories/machineSplitRepository';
 import {
   MACHINE_SPLITS,
@@ -57,12 +56,12 @@ watch(
 const choices = computed(() =>
   (split.value?.choices ?? []).map((id, index) => {
     const exercise = entries.value.find((e) => e.exercise.id === id)?.exercise;
-    const image = illustrationFor(id)?.images[0];
+    const thumbnail = thumbnailOf(id);
     return {
       id,
       name: exercise ? (locale.value.startsWith('fr') ? exercise.name : exercise.nameEn) : id,
       hint: t(`machineSplit.${split.value?.id}.choice${index}`),
-      ...(image ? { thumbnail: `${import.meta.env.BASE_URL}exercise-images/${image.file}` } : {}),
+      ...(thumbnail ? { thumbnail } : {}),
     };
   }),
 );

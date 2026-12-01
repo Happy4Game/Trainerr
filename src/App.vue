@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { IonApp, IonRouterOutlet } from '@ionic/vue';
 import { onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { onNotificationTap, refreshNotifications } from '@/ui/notifications';

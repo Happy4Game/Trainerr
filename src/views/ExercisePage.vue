@@ -1,22 +1,5 @@
 <script setup lang="ts">
 import NoteField from '@/ui/NoteField.vue';
-import {
-  IonBackButton,
-  IonButton,
-  IonButtons,
-  IonCard,
-  IonCardContent,
-  IonCardHeader,
-  IonCardTitle,
-  IonChip,
-  IonContent,
-  IonHeader,
-  IonItem,
-  IonLabel,
-  IonPage,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/vue';
 import { Star } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 import { shownErrors } from '@/ui/errorText';

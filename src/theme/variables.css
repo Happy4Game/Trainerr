@@ -564,21 +564,3 @@ ion-toggle::part(label),
 ion-checkbox::part(label) {
   white-space: normal;
 }
-
-/*
- * A control drawn small (a pill, a cross) whose tap area still reaches 48 px:
- * the invisible ::after belongs to the button, so a tap on it is a tap on it.
- * https://developer.android.com/guide/topics/ui/accessibility/apps#large-controls
- */
-.tr-hit {
-  position: relative;
-}
-.tr-hit::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: max(100%, var(--tr-touch));
-  height: max(100%, var(--tr-touch));
-  transform: translate(-50%, -50%);
-}

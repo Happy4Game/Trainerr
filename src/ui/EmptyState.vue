@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { IonButton } from '@ionic/vue';
 import type { Component } from 'vue';
 
 /** A screen with nothing yet: what it will show, and the step that fills it. */

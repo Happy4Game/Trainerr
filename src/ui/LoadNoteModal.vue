@@ -1,14 +1,5 @@
 <script setup lang="ts">
-import {
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonInput,
-  IonModal,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/vue';
+import AppModal from '@/ui/AppModal.vue';
 import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { parseLoad } from '@/domain/loadSteps';
@@ -50,43 +41,34 @@ async function save(): Promise<void> {
 </script>
 
 <template>
-  <ion-modal
-    :is-open="exerciseId !== undefined"
-    :initial-breakpoint="0.6"
-    :breakpoints="[0, 0.6, 1]"
-    @did-dismiss="emit('close')"
+  <AppModal
+    :open="exerciseId !== undefined"
+    :title="t('myLoad.title')"
+    :close-label="t('picker.cancel')"
+    :sheet="0.6"
+    @close="emit('close')"
   >
-    <ion-header>
-      <ion-toolbar>
-        <ion-title>{{ t('myLoad.title') }}</ion-title>
-        <ion-buttons slot="end">
-          <ion-button @click="emit('close')">{{ t('picker.cancel') }}</ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
-    <ion-content class="ion-padding">
-      <p class="name">{{ name }}</p>
-      <p class="help">{{ t('myLoad.help') }}</p>
-      <div class="inputs">
-        <ion-input
-          v-model="loadText"
-          fill="outline"
-          :label="t('comeback.load', { unit: symbol })"
-          label-placement="stacked"
-          inputmode="decimal"
-        />
-        <ion-input
-          v-model="repsText"
-          fill="outline"
-          :label="t('comeback.reps')"
-          label-placement="stacked"
-          inputmode="decimal"
-        />
-      </div>
-      <p v-if="invalid" role="alert" class="invalid">{{ t('myLoad.invalid') }}</p>
-      <ion-button expand="block" size="large" @click="save">{{ t('comeback.save') }}</ion-button>
-    </ion-content>
-  </ion-modal>
+    <p class="name">{{ name }}</p>
+    <p class="help">{{ t('myLoad.help') }}</p>
+    <div class="inputs">
+      <ion-input
+        v-model="loadText"
+        fill="outline"
+        :label="t('comeback.load', { unit: symbol })"
+        label-placement="stacked"
+        inputmode="decimal"
+      />
+      <ion-input
+        v-model="repsText"
+        fill="outline"
+        :label="t('comeback.reps')"
+        label-placement="stacked"
+        inputmode="decimal"
+      />
+    </div>
+    <p v-if="invalid" role="alert" class="invalid">{{ t('myLoad.invalid') }}</p>
+    <ion-button expand="block" size="large" @click="save">{{ t('comeback.save') }}</ion-button>
+  </AppModal>
 </template>
 
 <style scoped>

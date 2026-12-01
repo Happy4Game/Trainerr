@@ -1,14 +1,6 @@
 <script setup lang="ts">
-import {
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonInput,
-  IonModal,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/vue';
+import AppModal from '@/ui/AppModal.vue';
+import { useDayFormat } from '@/ui/useDayFormat';
 import { ChevronLeft, ChevronRight, Columns2, ZoomIn, ZoomOut } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -34,7 +26,8 @@ const emit = defineEmits<{
   compare: [photo: BodyPhoto];
 }>();
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
+const { dayMonthYear: shortDate } = useDayFormat();
 const body = useBodyMeasurements();
 
 const index = computed(() => props.photos.findIndex((p) => p.id === props.openedId));
@@ -48,14 +41,6 @@ watch(
     confirmDelete.value = false;
   },
 );
-
-const shortDate = (date: string) =>
-  new Intl.DateTimeFormat(locale.value, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(`${date}T00:00:00Z`));
 
 function go(step: number): void {
   const next = props.photos[index.value + step];
@@ -100,19 +85,12 @@ async function remove(): Promise<void> {
 </script>
 
 <template>
-  <ion-modal :is-open="photo !== undefined" class="viewer" @did-dismiss="close">
-    <ion-header>
-      <ion-toolbar>
-        <ion-title>
-          {{ photo ? shortDate(photo.date) : '' }}
-          <span v-if="photo?.pose" class="pose">· {{ t(`body.gallery.poses.${photo.pose}`) }}</span>
-        </ion-title>
-        <ion-buttons slot="end">
-          <ion-button @click="close">{{ t('common.close') }}</ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
-    <ion-content v-if="photo" class="content" @keydown="onKey">
+  <AppModal :open="photo !== undefined" class="viewer" :padded="false" @close="close">
+    <template #title>
+      {{ photo ? shortDate(photo.date) : '' }}
+      <span v-if="photo?.pose" class="pose">· {{ t(`body.gallery.poses.${photo.pose}`) }}</span>
+    </template>
+    <div v-if="photo" class="content" @keydown="onKey">
       <div
         class="stage"
         :class="{ zoomed }"
@@ -197,8 +175,8 @@ async function remove(): Promise<void> {
           </ion-button>
         </template>
       </div>
-    </ion-content>
-  </ion-modal>
+    </div>
+  </AppModal>
 </template>
 
 <style scoped>

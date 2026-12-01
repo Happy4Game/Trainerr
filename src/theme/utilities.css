@@ -1,0 +1,73 @@
+/*
+ * Small shared classes, instead of the same rules copied in each screen.
+ * Each one does one thing; a screen adds its own rules next to it.
+ */
+
+/* Read by screen readers, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A list without bullets nor indent. */
+.plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Text next to a picture: takes the room left, and may shrink. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Chips or small buttons side by side, going to the next line when needed. */
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* A message to read before going on. */
+.warning-banner {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--ion-color-warning);
+  color: var(--ion-color-warning-contrast);
+}
+
+/* A button that looks like a link inside a sentence. */
+.text-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ion-color-primary);
+  text-decoration: underline;
+}
+
+/*
+ * A control drawn small (a pill, a cross) whose tap area still reaches 48 px:
+ * the invisible ::after belongs to the button, so a tap on it is a tap on it.
+ * https://developer.android.com/guide/topics/ui/accessibility/apps#large-controls
+ */
+.tr-hit {
+  position: relative;
+}
+.tr-hit::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, var(--tr-touch));
+  height: max(100%, var(--tr-touch));
+  transform: translate(-50%, -50%);
+}

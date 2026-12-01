@@ -1,16 +1,6 @@
 <script setup lang="ts">
 import { Check } from 'lucide-vue-next';
-import {
-  IonButton,
-  IonContent,
-  IonFooter,
-  IonHeader,
-  IonPage,
-  IonProgressBar,
-  IonTitle,
-  IonToolbar,
-  useIonRouter,
-} from '@ionic/vue';
+import { useIonRouter } from '@ionic/vue';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { Backup } from '@/data/repositories/backupRepository';

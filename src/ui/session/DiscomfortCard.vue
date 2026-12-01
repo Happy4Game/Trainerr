@@ -1,13 +1,4 @@
 <script setup lang="ts">
-import {
-  IonButton,
-  IonCard,
-  IonCardContent,
-  IonCardHeader,
-  IonCardTitle,
-  IonCheckbox,
-  IonItem,
-} from '@ionic/vue';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {

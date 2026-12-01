@@ -369,11 +369,4 @@ td button.on {
   width: 100%;
   margin-block-end: 8px;
 }
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
 </style>

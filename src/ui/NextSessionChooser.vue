@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { rotationFor } from '@/domain/trainingModels';
@@ -39,7 +38,7 @@ async function choose(templateId: string): Promise<void> {
   <section class="order" :aria-label="title">
     <h2>{{ title }}</h2>
     <p class="hint">{{ help }}</p>
-    <div class="chips">
+    <div class="chips chip-row">
       <ion-button
         v-for="(id, i) in order"
         :key="id"
@@ -68,11 +67,6 @@ h2 {
   margin: 0 0 8px;
   color: var(--ion-color-medium-shade);
   font-size: 0.9rem;
-}
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
 }
 .chips ion-button {
   margin: 0;

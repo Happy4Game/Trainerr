@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { IonTextarea } from '@ionic/vue';
 import { ref, watch } from 'vue';
 
 /**

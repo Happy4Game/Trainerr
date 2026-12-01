@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useExerciseName } from '@/ui/useExerciseName';
 import { ArrowLeftRight } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -17,14 +18,11 @@ const props = defineProps<{
   swappable?: boolean;
 }>();
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const session = useSession();
 const open = ref(false);
 
-const nameOf = (id: string) => {
-  const e = session.entryOf(id)?.exercise;
-  return e ? (locale.value.startsWith('fr') ? e.name : e.nameEn) : id;
-};
+const { nameOf } = useExerciseName();
 const choices = computed(() => (props.swappable ? session.replacements(props.exerciseId) : []));
 const original = computed(() =>
   props.swappable ? session.swappedFrom(props.exerciseId) : undefined,
@@ -56,7 +54,7 @@ async function swap(toId: string): Promise<void> {
       ·
       <button
         type="button"
-        class="link"
+        class="link text-link"
         :aria-label="t('today.swap.undoNamed', { name: nameOf(original) })"
         @click="session.unswap(exerciseId)"
       >
@@ -111,15 +109,6 @@ async function swap(toId: string): Promise<void> {
   margin: 0 0 6px;
   color: var(--tr-text-muted);
   font-size: 0.85rem;
-}
-.link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ion-color-primary);
-  font: inherit;
-  font-weight: 700;
-  text-decoration: underline;
 }
 .swap-choices {
   display: flex;

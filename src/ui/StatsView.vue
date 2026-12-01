@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useExerciseName } from '@/ui/useExerciseName';
+import { useDayFormat } from '@/ui/useDayFormat';
 import {
   Activity,
   ArrowDownRight,
@@ -11,15 +13,6 @@ import {
   Trophy,
 } from 'lucide-vue-next';
 import EmptyState from '@/ui/EmptyState.vue';
-import {
-  IonButton,
-  IonCard,
-  IonCardContent,
-  IonCardHeader,
-  IonCardSubtitle,
-  IonCardTitle,
-  IonToggle,
-} from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { SOURCES } from '@/data/content/sources';
@@ -53,6 +46,7 @@ import { useSettings } from '@/ui/useSettings';
 import { useUnits } from '@/ui/useUnits';
 
 const { t, n, locale } = useI18n();
+const { dayMonth: shortDate } = useDayFormat();
 const session = useSession();
 const { settings } = useSettings();
 // Real loads: an assisted pull-up counts as body weight − help.
@@ -61,14 +55,7 @@ const { load, symbol, toDisplay } = useUnits();
 // Follows midnight: statistics left open overnight move to the new day.
 const today = computed(() => todayIso());
 
-const nameOf = (id: string) => {
-  const e = session.entryOf(id)?.exercise;
-  return e ? (locale.value.startsWith('fr') ? e.name : e.nameEn) : id;
-};
-const shortDate = (date: string) =>
-  new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
-    new Date(`${date}T00:00:00Z`),
-  );
+const { nameOf } = useExerciseName();
 /** "+7,5 kg", "−2,5 kg", "0 kg". */
 const signed = (kg: number) => (kg > 0 ? `+${load(kg)}` : kg < 0 ? `−${load(-kg)}` : load(0));
 
@@ -516,7 +503,7 @@ async function shareRecap(): Promise<void> {
         <ion-card-title>{{ t('stats.records.title') }}</ion-card-title>
       </ion-card-header>
       <ion-card-content>
-        <ul v-if="recent.length > 0" class="records">
+        <ul v-if="recent.length > 0" class="records plain-list">
           <li v-for="r in recent" :key="r.exerciseId" class="record">
             <Trophy :size="22" aria-hidden="true" class="trophy" />
             <span class="record-name">{{ nameOf(r.exerciseId) }}</span>
@@ -528,9 +515,9 @@ async function shareRecap(): Promise<void> {
           </li>
         </ul>
         <p v-else class="tr-muted">{{ t('stats.records.none') }}</p>
-        <details class="all-records">
+        <details class="all-records records plain-list">
           <summary>{{ t('stats.records.all', allRecords.length) }}</summary>
-          <ul class="records">
+          <ul class="records plain-list">
             <li v-for="[id, record] in allRecords" :key="id" class="record compact">
               <span class="record-name">{{ nameOf(id) }}</span>
               <span class="record-load tr-number">
@@ -934,11 +921,6 @@ async function shareRecap(): Promise<void> {
 }
 
 /* Records */
-.records {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
 .record {
   display: grid;
   grid-template-columns: auto 1fr auto;

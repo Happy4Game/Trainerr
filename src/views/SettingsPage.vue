@@ -1,21 +1,6 @@
 <script setup lang="ts">
-import {
-  IonBackButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonItem,
-  IonLabel,
-  IonList,
-  IonListHeader,
-  IonPage,
-  IonSelect,
-  IonSelectOption,
-  IonToggle,
-  IonTitle,
-  IonToolbar,
-  useIonRouter,
-} from '@ionic/vue';
+import SettingToggle from '@/ui/SettingToggle.vue';
+import { useIonRouter } from '@ionic/vue';
 import { useI18n } from 'vue-i18n';
 import DataSection from '@/ui/DataSection.vue';
 import GoogleBackup from '@/ui/GoogleBackup.vue';
@@ -87,80 +72,47 @@ async function redoQuestionnaire(): Promise<void> {
     <ion-content>
       <ion-list v-if="settings">
         <ion-list-header>{{ t('settings.workout') }}</ion-list-header>
-        <ion-item>
-          <ion-toggle
-            :checked="settings.supersets"
-            @ion-change="setSupersets($event.detail.checked)"
-          >
-            {{ t('settings.supersets') }}
-          </ion-toggle>
-        </ion-item>
-        <ion-item>
-          <ion-toggle
-            :checked="settings.sessionNotification !== false"
-            @ion-change="updateSettings({ sessionNotification: $event.detail.checked })"
-          >
-            <ion-label class="ion-text-wrap">
-              {{ t('settings.sessionNotification') }}
-              <p>{{ t('settings.sessionNotificationHelp') }}</p>
-            </ion-label>
-          </ion-toggle>
-        </ion-item>
-        <ion-item>
-          <ion-toggle
-            :checked="settings.guidedWarmup === false"
-            @ion-change="updateSettings({ guidedWarmup: !$event.detail.checked })"
-          >
-            <ion-label class="ion-text-wrap">
-              {{ t('guidedWarmup.self') }}
-              <p>{{ t('settings.guidedWarmupHelp') }}</p>
-            </ion-label>
-          </ion-toggle>
-        </ion-item>
-        <ion-item>
-          <ion-toggle
-            :checked="settings.restSound !== false"
-            @ion-change="updateSettings({ restSound: $event.detail.checked })"
-          >
-            <ion-label class="ion-text-wrap">
-              {{ t('settings.restSound') }}
-              <p>{{ t('settings.restSoundHelp') }}</p>
-            </ion-label>
-          </ion-toggle>
-        </ion-item>
-        <ion-item>
-          <ion-toggle
-            :checked="settings.decorations !== false"
-            @ion-change="updateSettings({ decorations: $event.detail.checked })"
-          >
-            <ion-label class="ion-text-wrap">
-              {{ t('settings.decorations') }}
-              <p>{{ t('settings.decorationsHelp') }}</p>
-            </ion-label>
-          </ion-toggle>
-        </ion-item>
-        <ion-item>
-          <ion-toggle
-            :checked="settings.keepAwake !== false"
-            @ion-change="updateSettings({ keepAwake: $event.detail.checked })"
-          >
-            <ion-label class="ion-text-wrap">
-              {{ t('settings.keepAwake') }}
-              <p>{{ t('settings.keepAwakeHelp') }}</p>
-            </ion-label>
-          </ion-toggle>
-        </ion-item>
-        <ion-item>
-          <ion-toggle
-            :checked="settings.showRest === true"
-            @ion-change="updateSettings({ showRest: $event.detail.checked })"
-          >
-            <ion-label class="ion-text-wrap">
-              {{ t('settings.showRest') }}
-              <p>{{ t('settings.showRestHelp') }}</p>
-            </ion-label>
-          </ion-toggle>
-        </ion-item>
+        <SettingToggle
+          :checked="settings.supersets"
+          :label="t('settings.supersets')"
+          @change="setSupersets($event)"
+        />
+        <SettingToggle
+          :checked="settings.sessionNotification !== false"
+          :label="t('settings.sessionNotification')"
+          :help="t('settings.sessionNotificationHelp')"
+          @change="updateSettings({ sessionNotification: $event })"
+        />
+        <SettingToggle
+          :checked="settings.guidedWarmup === false"
+          :label="t('guidedWarmup.self')"
+          :help="t('settings.guidedWarmupHelp')"
+          @change="updateSettings({ guidedWarmup: !$event })"
+        />
+        <SettingToggle
+          :checked="settings.restSound !== false"
+          :label="t('settings.restSound')"
+          :help="t('settings.restSoundHelp')"
+          @change="updateSettings({ restSound: $event })"
+        />
+        <SettingToggle
+          :checked="settings.decorations !== false"
+          :label="t('settings.decorations')"
+          :help="t('settings.decorationsHelp')"
+          @change="updateSettings({ decorations: $event })"
+        />
+        <SettingToggle
+          :checked="settings.keepAwake !== false"
+          :label="t('settings.keepAwake')"
+          :help="t('settings.keepAwakeHelp')"
+          @change="updateSettings({ keepAwake: $event })"
+        />
+        <SettingToggle
+          :checked="settings.showRest === true"
+          :label="t('settings.showRest')"
+          :help="t('settings.showRestHelp')"
+          @change="updateSettings({ showRest: $event })"
+        />
         <RepRangeSection />
         <ion-item button @click="redoQuestionnaire">
           <ion-label>{{ t('settings.redo') }}</ion-label>
@@ -173,14 +125,11 @@ async function redoQuestionnaire(): Promise<void> {
         <PlatesSection />
 
         <ion-list-header>{{ t('settings.notifications') }}</ion-list-header>
-        <ion-item>
-          <ion-toggle
-            :checked="settings.notifications.enabled"
-            @ion-change="setNotifications($event.detail.checked)"
-          >
-            {{ t('settings.notificationsAll') }}
-          </ion-toggle>
-        </ion-item>
+        <SettingToggle
+          :checked="settings.notifications.enabled"
+          :label="t('settings.notificationsAll')"
+          @change="setNotifications($event)"
+        />
         <ion-item v-for="kind in KINDS" :key="kind">
           <ion-toggle
             :checked="settings.notifications.kinds[kind]"

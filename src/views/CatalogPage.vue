@@ -1,23 +1,6 @@
 <script setup lang="ts">
 import { vSearchLabel } from '@/ui/searchLabel';
 import EmptyState from '@/ui/EmptyState.vue';
-import {
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonItem,
-  IonItemDivider,
-  IonLabel,
-  IonList,
-  IonPage,
-  IonSearchbar,
-  IonSegment,
-  IonSegmentButton,
-  IonThumbnail,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/vue';
 import { Dumbbell, PersonStanding, Star, X } from 'lucide-vue-next';
 import type { MuscleId } from '@/domain/muscles';
 import BodyPicker from '@/ui/muscleMap/BodyPicker.vue';
@@ -25,7 +8,7 @@ import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useSwapDirection } from '@/ui/useSwapDirection';
 import type { CatalogEntry } from '@/data/repositories/catalogRepository';
-import { illustrationFor } from '@/data/catalog/exerciseImages';
+import { thumbnailOf } from '@/data/catalog/exerciseImages';
 import { isPopular } from '@/data/catalog/curated';
 import {
   catalogSection,
@@ -117,14 +100,14 @@ const matching = computed<Row[]>(() => {
         entry.exercise.primaryMuscles.some((m) => zoneMuscles.value.includes(m)),
     )
     .map((entry) => {
-      const image = illustrationFor(entry.exercise.id)?.images[0];
+      const thumbnail = thumbnailOf(entry.exercise.id);
       return {
         entry,
         name: displayName(entry),
         favorite: entry.favorite,
         popular: isPopular(entry.exercise.id),
-        illustrated: image !== undefined,
-        ...(image ? { thumbnail: `${import.meta.env.BASE_URL}exercise-images/${image.file}` } : {}),
+        illustrated: thumbnail !== undefined,
+        ...(thumbnail ? { thumbnail } : {}),
       };
     })
     .sort(compare);

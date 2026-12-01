@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { IonButton, IonCard, IonCardContent, IonCardHeader, IonCardTitle } from '@ionic/vue';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ExerciseHistoryList from '@/ui/session/ExerciseHistoryList.vue';

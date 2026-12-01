@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IonButton } from '@ionic/vue';
+import ProgressRing from '@/ui/ProgressRing.vue';
 import type { Component } from 'vue';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -65,11 +65,6 @@ const clock = (ms: number) => {
   const seconds = Math.ceil(ms / 1000);
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 };
-const RADIUS = 54;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
-const dash = computed(() =>
-  totalMs.value > 0 ? CIRCUMFERENCE * (leftMs.value / totalMs.value) : 0,
-);
 
 function beep(pattern: number[]): void {
   navigator.vibrate?.(pattern);
@@ -190,16 +185,7 @@ function go(delta: -1 | 1, auto = false): void {
 
     <div class="timer" role="timer" :aria-label="t('guided.timerLabel', { time: clock(leftMs) })">
       <div class="dial">
-        <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
-          <circle class="track" cx="60" cy="60" :r="RADIUS" />
-          <circle
-            class="progress"
-            cx="60"
-            cy="60"
-            :r="RADIUS"
-            :stroke-dasharray="`${dash} ${CIRCUMFERENCE}`"
-          />
-        </svg>
+        <ProgressRing class="ring" :fraction="totalMs > 0 ? leftMs / totalMs : 0" />
         <span class="time" aria-hidden="true">{{ timeUp ? '✓' : clock(leftMs) }}</span>
       </div>
       <p v-if="current.sides && !timeUp" class="side" :class="{ 'is-second': secondSide }">
@@ -368,22 +354,7 @@ function go(delta: -1 | 1, auto = false): void {
   height: 150px;
 }
 .ring {
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-}
-.ring circle {
-  fill: none;
-  stroke-width: 9;
-}
-.track {
-  stroke: var(--ion-color-primary);
-  opacity: 0.2;
-}
-.progress {
-  stroke: var(--ion-color-primary);
-  stroke-linecap: round;
-  transition: stroke-dasharray 0.25s linear;
+  color: var(--ion-color-primary);
 }
 .time {
   position: absolute;

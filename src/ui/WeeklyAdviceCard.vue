@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonCardTitle } from '@ionic/vue';
+import { useExerciseName } from '@/ui/useExerciseName';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { sourceById } from '@/data/content/sources';
@@ -10,7 +10,7 @@ import { useSettings } from '@/ui/useSettings';
 import { todayIso } from '@/ui/today';
 
 /** One piece of advice a week, written in advance with its sources: no AI, nothing sent. */
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const { settings } = useSettings();
 const session = useSession();
 
@@ -27,10 +27,7 @@ const advice = computed(() =>
     : undefined,
 );
 
-const exerciseName = (id: string) => {
-  const e = session.entryOf(id)?.exercise;
-  return e ? (locale.value.startsWith('fr') ? e.name : e.nameEn) : id;
-};
+const { nameOf: exerciseName } = useExerciseName();
 
 /** Title, text and sources of the advice: a rule of the app, or a "Bien débuter" card. */
 function describe(a: WeeklyAdvice) {

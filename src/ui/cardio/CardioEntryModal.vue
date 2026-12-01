@@ -1,14 +1,5 @@
 <script setup lang="ts">
-import {
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonInput,
-  IonModal,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/vue';
+import AppModal from '@/ui/AppModal.vue';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
@@ -123,94 +114,84 @@ const invalidText = computed(() =>
 </script>
 
 <template>
-  <ion-modal :is-open="open" @did-dismiss="emit('close')">
-    <ion-header>
-      <ion-toolbar>
-        <ion-title>{{ t('cardio.entry.title') }}</ion-title>
-        <ion-buttons slot="end">
-          <ion-button @click="emit('close')">{{ t('common.close') }}</ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
-    <ion-content class="ion-padding">
-      <p class="label">{{ t('cardio.entry.machine') }}</p>
-      <div class="machines" role="radiogroup" :aria-label="t('cardio.entry.machine')">
-        <button
-          v-for="m in CARDIO_MACHINES"
-          :key="m.id"
-          type="button"
-          role="radio"
-          class="machine"
-          :class="{ chosen: m.id === cardioId }"
-          :aria-checked="m.id === cardioId"
-          @click="cardioId = m.id"
-        >
-          <CardioIcon :icon="m.icon" :size="18" />
-          {{ text.name(m.id) }}
-        </button>
-      </div>
-      <p v-if="last" class="hint">
-        {{ t('cardio.entry.lastTime', { detail: text.detail(last) }) }}
-      </p>
+  <AppModal :open="open" :title="t('cardio.entry.title')" @close="emit('close')">
+    <p class="label">{{ t('cardio.entry.machine') }}</p>
+    <div class="machines" role="radiogroup" :aria-label="t('cardio.entry.machine')">
+      <button
+        v-for="m in CARDIO_MACHINES"
+        :key="m.id"
+        type="button"
+        role="radio"
+        class="machine"
+        :class="{ chosen: m.id === cardioId }"
+        :aria-checked="m.id === cardioId"
+        @click="cardioId = m.id"
+      >
+        <CardioIcon :icon="m.icon" :size="18" />
+        {{ text.name(m.id) }}
+      </button>
+    </div>
+    <p v-if="last" class="hint">
+      {{ t('cardio.entry.lastTime', { detail: text.detail(last) }) }}
+    </p>
 
-      <ion-input
-        v-model="minutes"
-        class="field"
-        type="text"
-        inputmode="decimal"
-        fill="outline"
-        label-placement="stacked"
-        :label="t('cardio.fields.minutes')"
-      />
-      <ion-input
-        v-for="field in machine?.fields ?? []"
-        :key="field"
-        v-model="values[field]"
-        class="field"
-        type="text"
-        :inputmode="INTEGER.includes(field) ? 'numeric' : 'decimal'"
-        fill="outline"
-        label-placement="stacked"
-        :label="t(`cardio.fields.${field}`)"
-      />
+    <ion-input
+      v-model="minutes"
+      class="field"
+      type="text"
+      inputmode="decimal"
+      fill="outline"
+      label-placement="stacked"
+      :label="t('cardio.fields.minutes')"
+    />
+    <ion-input
+      v-for="field in machine?.fields ?? []"
+      :key="field"
+      v-model="values[field]"
+      class="field"
+      type="text"
+      :inputmode="INTEGER.includes(field) ? 'numeric' : 'decimal'"
+      fill="outline"
+      label-placement="stacked"
+      :label="t(`cardio.fields.${field}`)"
+    />
 
-      <p class="label">{{ t('cardio.effort.title') }}</p>
-      <div class="efforts" role="radiogroup" :aria-label="t('cardio.effort.title')">
-        <button
-          v-for="e in CARDIO_EFFORTS"
-          :key="e"
-          type="button"
-          role="radio"
-          class="effort"
-          :class="{ chosen: effort === e }"
-          :aria-checked="effort === e"
-          @click="effort = effort === e ? undefined : e"
-        >
-          <strong>{{ t(`cardio.effort.${e}`) }}</strong>
-          <span>{{ t(`cardio.effort.${e}Help`) }}</span>
-        </button>
-      </div>
+    <p class="label">{{ t('cardio.effort.title') }}</p>
+    <div class="efforts chip-row" role="radiogroup" :aria-label="t('cardio.effort.title')">
+      <button
+        v-for="e in CARDIO_EFFORTS"
+        :key="e"
+        type="button"
+        role="radio"
+        class="effort"
+        :class="{ chosen: effort === e }"
+        :aria-checked="effort === e"
+        @click="effort = effort === e ? undefined : e"
+      >
+        <strong>{{ t(`cardio.effort.${e}`) }}</strong>
+        <span>{{ t(`cardio.effort.${e}Help`) }}</span>
+      </button>
+    </div>
 
-      <p v-if="invalid.length > 0" class="invalid" role="alert">
-        {{ t('cardio.entry.invalid', { fields: invalidText }) }}
-      </p>
-      <ion-button expand="block" @click="save">{{ t('cardio.entry.save') }}</ion-button>
-      <template v-if="removable">
-        <ion-button
-          v-if="!confirmRemove"
-          expand="block"
-          fill="clear"
-          color="danger"
-          @click="confirmRemove = true"
-        >
-          {{ t('cardio.entry.delete') }}
-        </ion-button>
-        <ion-button v-else expand="block" color="danger" @click="emit('remove')">
-          {{ t('cardio.entry.deleteConfirm') }}
-        </ion-button>
-      </template>
-    </ion-content>
-  </ion-modal>
+    <p v-if="invalid.length > 0" class="invalid" role="alert">
+      {{ t('cardio.entry.invalid', { fields: invalidText }) }}
+    </p>
+    <ion-button expand="block" @click="save">{{ t('cardio.entry.save') }}</ion-button>
+    <template v-if="removable">
+      <ion-button
+        v-if="!confirmRemove"
+        expand="block"
+        fill="clear"
+        color="danger"
+        @click="confirmRemove = true"
+      >
+        {{ t('cardio.entry.delete') }}
+      </ion-button>
+      <ion-button v-else expand="block" color="danger" @click="emit('remove')">
+        {{ t('cardio.entry.deleteConfirm') }}
+      </ion-button>
+    </template>
+  </AppModal>
 </template>
 
 <style scoped>
@@ -219,11 +200,6 @@ const invalidText = computed(() =>
   font-weight: 700;
 }
 .machines,
-.efforts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
 .machine,
 .effort {
   display: inline-flex;

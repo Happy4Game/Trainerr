@@ -1,14 +1,4 @@
 <script setup lang="ts">
-import {
-  IonBackButton,
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonPage,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/vue';
 import { useI18n } from 'vue-i18n';
 import { useFeedbackLink } from '@/ui/feedback';
 

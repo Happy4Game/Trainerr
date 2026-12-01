@@ -1,15 +1,5 @@
 <script setup lang="ts">
-import {
-  IonBackButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonPage,
-  IonSegment,
-  IonSegmentButton,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/vue';
+import { useDayFormat } from '@/ui/useDayFormat';
 import { ArrowLeftRight, Maximize2 } from 'lucide-vue-next';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -35,7 +25,8 @@ import { useUnits } from '@/ui/useUnits';
  */
 type Mode = 'side' | 'slider' | 'fade';
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
+const { dayMonthYear: shortDate } = useDayFormat();
 const route = useRoute();
 const router = useRouter();
 const session = useSession();
@@ -139,14 +130,6 @@ const signed = (kg: number) => {
   const rounded = Math.round(kg * 10) / 10;
   return rounded > 0 ? `+${load(rounded)}` : rounded < 0 ? `−${load(-rounded)}` : load(0);
 };
-
-const shortDate = (date: string) =>
-  new Intl.DateTimeFormat(locale.value, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(`${date}T00:00:00Z`));
 
 /** Asked from the full-screen photo: that one becomes "after". */
 function compareWith(photo: BodyPhoto): void {
@@ -273,7 +256,7 @@ function compareWith(photo: BodyPhoto): void {
             <p v-else class="hint">{{ t('body.compare.noWeight') }}</p>
           </section>
 
-          <div class="shortcuts" role="group" :aria-label="t('body.compare.shortcuts')">
+          <div class="shortcuts chip-row" role="group" :aria-label="t('body.compare.shortcuts')">
             <button type="button" class="chip" @click="pickFirst">
               {{ t('body.compare.first') }}
             </button>
@@ -436,11 +419,6 @@ function compareWith(photo: BodyPhoto): void {
 }
 .facts p + p {
   margin-block-start: 4px;
-}
-.shortcuts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
 }
 .chip {
   display: inline-flex;

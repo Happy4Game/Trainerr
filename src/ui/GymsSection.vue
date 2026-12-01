@@ -1,14 +1,4 @@
 <script setup lang="ts">
-import {
-  IonButton,
-  IonChip,
-  IonInput,
-  IonItem,
-  IonLabel,
-  IonListHeader,
-  IonRadio,
-  IonRadioGroup,
-} from '@ionic/vue';
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { openAppDatabase } from '@/data/appDatabase';

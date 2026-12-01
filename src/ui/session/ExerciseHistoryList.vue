@@ -28,7 +28,7 @@ const longDay = (date: string) =>
   <ol class="sessions">
     <li v-for="past in sessions" :key="past.date + past.sets.length" data-testid="history-session">
       <h3>{{ longDay(past.date) }}</h3>
-      <ol class="sets">
+      <ol class="sets plain-list">
         <li v-for="(set, i) in past.sets" :key="i">
           <span class="number">{{ i + 1 }}</span>
           {{ setText(set) }}
@@ -40,11 +40,6 @@ const longDay = (date: string) =>
 
 <style scoped>
 .sessions,
-.sets {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
 .sessions > li {
   padding-block: 10px;
   border-top: 1px solid var(--ion-color-step-150, rgb(128 128 128 / 20%));

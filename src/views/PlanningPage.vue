@@ -1,22 +1,8 @@
 <script setup lang="ts">
+import DayTile from '@/ui/DayTile.vue';
+import AppModal from '@/ui/AppModal.vue';
+import { useDayFormat } from '@/ui/useDayFormat';
 import { useTemplateName } from '@/ui/useTemplateName';
-import {
-  IonButton,
-  IonButtons,
-  IonCard,
-  IonCardContent,
-  IonCardHeader,
-  IonCardTitle,
-  IonContent,
-  IonHeader,
-  IonItem,
-  IonModal,
-  IonPage,
-  IonSelect,
-  IonSelectOption,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/vue';
 import { CalendarClock, CalendarDays, Check, Dumbbell } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -34,7 +20,8 @@ import { todayIso } from '@/ui/today';
 import { useWeekPlan } from '@/ui/useWeekPlan';
 import { weekOverview } from '@/domain/weekOverview';
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
+const { format: formatDay } = useDayFormat();
 const templateLabel = useTemplateName();
 const { settings, plan, days, daysIfMissed, frequencyNote, nextWeekFirst } = useWeekPlan();
 const session = useSession();
@@ -89,10 +76,6 @@ watch(
   { immediate: true },
 );
 
-const formatDay = (date: string, options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat(locale.value, { ...options, timeZone: 'UTC' }).format(
-    new Date(`${date}T00:00:00Z`),
-  );
 const dayLabel = (date: string) =>
   formatDay(date, { weekday: 'long', day: 'numeric', month: 'long' });
 const nextDay = (date: string) => (date === todayIso() ? t('planning.today') : dayLabel(date));
@@ -211,24 +194,14 @@ const changeSuggested = computed(() =>
           <CalendarDays :size="20" aria-hidden="true" class="icon" />
           {{ t('calendar.open') }}
         </ion-button>
-        <ion-modal :is-open="calendarOpen" @did-dismiss="calendarOpen = false">
-          <ion-header>
-            <ion-toolbar>
-              <ion-title>{{ t('calendar.title') }}</ion-title>
-              <ion-buttons slot="end">
-                <ion-button @click="calendarOpen = false">{{ t('common.close') }}</ion-button>
-              </ion-buttons>
-            </ion-toolbar>
-          </ion-header>
-          <ion-content class="ion-padding">
-            <SessionCalendar
-              v-if="calendarOpen"
-              :sessions="session.history.value"
-              :today="todayIso()"
-              @open="openSession"
-            />
-          </ion-content>
-        </ion-modal>
+        <AppModal :open="calendarOpen" :title="t('calendar.title')" @close="calendarOpen = false">
+          <SessionCalendar
+            v-if="calendarOpen"
+            :sessions="session.history.value"
+            :today="todayIso()"
+            @open="openSession"
+          />
+        </AppModal>
 
         <h2 class="section">{{ t('planning.week') }}</h2>
         <ul class="week">
@@ -238,18 +211,15 @@ const changeSuggested = computed(() =>
             :class="[day.status, { 'is-today': day.date === todayIso() }]"
           >
             <span class="visually-hidden">{{ dayLabel(day.date) }}</span>
-            <div class="date" aria-hidden="true">
-              <span class="weekday">{{ formatDay(day.date, { weekday: 'short' }) }}</span>
-              <span class="number">{{ formatDay(day.date, { day: 'numeric' }) }}</span>
-            </div>
-            <div v-if="day.status === 'rest'" class="body">
+            <DayTile :date="day.date" />
+            <div v-if="day.status === 'rest'" class="body stack">
               <span class="rest">{{ t('planning.rest') }}</span>
             </div>
-            <div v-else-if="day.status === 'missed' && day.slot" class="body">
+            <div v-else-if="day.status === 'missed' && day.slot" class="body stack">
               <strong class="name">{{ t('planning.missed') }}</strong>
               <span class="time">{{ t('planning.missedHelp') }}</span>
             </div>
-            <div v-else class="body">
+            <div v-else class="body stack">
               <strong class="name">
                 {{ templateLabel(day.doneTemplateId ?? day.session?.templateId ?? '') }}
               </strong>
@@ -265,7 +235,7 @@ const changeSuggested = computed(() =>
             </span>
           </li>
         </ul>
-        <p v-if="plan.unplaced > 0" class="warning" role="note">
+        <p v-if="plan.unplaced > 0" class="warning warning-banner" role="note">
           {{ t('planning.unplaced', plan.unplaced) }}
         </p>
 
@@ -328,7 +298,7 @@ const changeSuggested = computed(() =>
                 </ion-select-option>
               </ion-select>
             </ion-item>
-            <p v-if="frequencyNote" class="warning" role="note">
+            <p v-if="frequencyNote" class="warning warning-banner" role="note">
               {{ t('planning.frequencyNote') }}
             </p>
             <p>
@@ -449,16 +419,7 @@ const changeSuggested = computed(() =>
   opacity: 0.55;
 }
 .date {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
   background: var(--ion-color-light);
-  line-height: 1.05;
 }
 .rest .date {
   height: 40px;
@@ -472,21 +433,6 @@ const changeSuggested = computed(() =>
 .done .date {
   background: rgba(var(--ion-color-success-rgb), 0.16);
   color: var(--ion-color-success-shade);
-}
-.weekday {
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-transform: capitalize;
-}
-.number {
-  font-size: 1.15rem;
-  font-weight: 800;
-}
-.body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
 }
 .name {
   font-size: 1.05rem;
@@ -579,19 +525,5 @@ ion-card-title {
   padding: 8px 12px;
   border-radius: 8px;
   background: var(--ion-color-light);
-}
-.warning {
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: var(--ion-color-warning);
-  color: var(--ion-color-warning-contrast);
-}
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }
 </style>

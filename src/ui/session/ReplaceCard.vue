@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { IonButton, IonCard, IonCardContent, IonCardHeader, IonCardTitle } from '@ionic/vue';
+import { useExerciseName } from '@/ui/useExerciseName';
 import { ArrowLeftRight, Clock } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { illustrationFor } from '@/data/catalog/exerciseImages';
+import { thumbnailOf } from '@/data/catalog/exerciseImages';
 import type { Alternative } from '@/domain/busyMachine';
 import ExercisePicker from '@/ui/ExercisePicker.vue';
 import { useLoadLabel } from './useLoadLabel';
@@ -19,21 +19,14 @@ import { useUnits } from '@/ui/useUnits';
 const props = defineProps<{ exerciseId: string; mode: 'busy' | 'replace' }>();
 const emit = defineEmits<{ close: [] }>();
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const session = useSession();
 const loadOf = useLoadLabel();
 const { load: kg } = useUnits();
 const picking = ref(false);
 const mode = ref(props.mode);
 
-const nameOf = (id: string) => {
-  const e = session.entryOf(id)?.exercise;
-  return e ? (locale.value.startsWith('fr') ? e.name : e.nameEn) : id;
-};
-const thumbnailOf = (id: string) => {
-  const image = illustrationFor(id)?.images[0];
-  return image ? `${import.meta.env.BASE_URL}exercise-images/${image.file}` : undefined;
-};
+const { nameOf } = useExerciseName();
 const cardLink = (id: string) => `/tabs/session/exercise/${encodeURIComponent(id)}`;
 const musclesOf = (id: string) =>
   (session.entryOf(id)?.exercise.primaryMuscles ?? []).map((m) => t(`muscles.${m}`)).join(', ');

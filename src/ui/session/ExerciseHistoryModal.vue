@@ -1,13 +1,5 @@
 <script setup lang="ts">
-import {
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonModal,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/vue';
+import AppModal from '@/ui/AppModal.vue';
 import { useI18n } from 'vue-i18n';
 import ExerciseHistoryList from './ExerciseHistoryList.vue';
 
@@ -33,21 +25,16 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <ion-modal :is-open="open" @did-dismiss="emit('close')">
-    <ion-header>
-      <ion-toolbar>
-        <ion-title>{{ t('session.history.title') }}</ion-title>
-        <ion-buttons slot="end">
-          <ion-button @click="emit('close')">{{ t('session.history.close') }}</ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
-    <ion-content class="ion-padding">
-      <p class="name">{{ name }}</p>
-      <p class="count">{{ t('session.history.count', sessions.length) }}</p>
-      <ExerciseHistoryList :sessions="sessions" :set-text="setText" />
-    </ion-content>
-  </ion-modal>
+  <AppModal
+    :open="open"
+    :title="t('session.history.title')"
+    :close-label="t('session.history.close')"
+    @close="emit('close')"
+  >
+    <p class="name">{{ name }}</p>
+    <p class="count">{{ t('session.history.count', sessions.length) }}</p>
+    <ExerciseHistoryList :sessions="sessions" :set-text="setText" />
+  </AppModal>
 </template>
 
 <style scoped>

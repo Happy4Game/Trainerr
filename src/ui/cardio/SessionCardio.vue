@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { IonButton } from '@ionic/vue';
 import { Pencil } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -105,7 +104,7 @@ const remove = once(async () => {
       </ul>
       <p v-if="plan?.skipped && logged.length === 0" class="skipped">
         {{ t('cardio.session.skipped') }}
-        <button type="button" class="link" @click="session.skipCardio(false)">
+        <button type="button" class="link text-link" @click="session.skipCardio(false)">
           {{ t('cardio.session.unskip') }}
         </button>
       </p>
@@ -168,14 +167,5 @@ const remove = once(async () => {
 .skipped {
   color: var(--tr-text-muted);
   font-size: 0.9rem;
-}
-.link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ion-color-primary);
-  font: inherit;
-  font-weight: 700;
-  text-decoration: underline;
 }
 </style>

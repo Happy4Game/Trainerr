@@ -1,24 +1,10 @@
 <script setup lang="ts">
+import AppModal from '@/ui/AppModal.vue';
 import NoteField from '@/ui/NoteField.vue';
 import { useTemplateName } from '@/ui/useTemplateName';
-import {
-  IonButton,
-  IonCard,
-  IonCardContent,
-  IonCardHeader,
-  IonCardTitle,
-  IonContent,
-  IonHeader,
-  IonItem,
-  IonModal,
-  IonPage,
-  IonTitle,
-  IonToast,
-  IonToolbar,
-} from '@ionic/vue';
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue';
 import { ArrowLeftRight, Pencil } from 'lucide-vue-next';
-import { illustrationFor } from '@/data/catalog/exerciseImages';
+import { thumbnailOf } from '@/data/catalog/exerciseImages';
 import { useI18n } from 'vue-i18n';
 import { crowdedFallback } from '@/domain/busyMachine';
 import { upcomingOrder } from '@/domain/sessionEdit';
@@ -102,13 +88,13 @@ const nextMachine = computed(() => {
   if (session.setsInSession(s.exerciseId).length > 0) return undefined;
   const partner = session.supersetPartner(s.exerciseId);
   if (partner && session.setsInSession(partner).length > 0) return undefined;
-  const image = illustrationFor(s.exerciseId)?.images[0];
+  const thumbnail = thumbnailOf(s.exerciseId);
   return {
     id: s.exerciseId,
     finished: queue.done.at(-1),
     sets: session.plannedSets(s.exerciseId),
     loadKg: session.proposalFor(s.exerciseId)?.loadKg,
-    ...(image ? { thumbnail: `${import.meta.env.BASE_URL}exercise-images/${image.file}` } : {}),
+    ...(thumbnail ? { thumbnail } : {}),
   };
 });
 // A session that starts (e.g. from the ready-made sessions, far down the page) starts at the top.
@@ -201,10 +187,6 @@ const nameOf = (id: string) => {
   return locale.value.startsWith('fr') ? entry.exercise.name : entry.exercise.nameEn;
 };
 const exerciseName = (e: Exercise) => nameOf(e.id);
-const thumbnailOf = (id: string) => {
-  const image = illustrationFor(id)?.images[0];
-  return image ? `${import.meta.env.BASE_URL}exercise-images/${image.file}` : undefined;
-};
 const loadOf = useLoadLabel();
 const cardLink = (id: string) => `/tabs/session/exercise/${encodeURIComponent(id)}`;
 const { load: kg } = useUnits();
@@ -786,19 +768,14 @@ async function logWarmup(): Promise<void> {
       <!-- Récap -->
       <SessionSummary v-else-if="phase === 'finished' && summary" :summary="summary" />
 
-      <ion-modal :is-open="platesLoad !== undefined" @did-dismiss="platesLoad = undefined">
-        <ion-header>
-          <ion-toolbar>
-            <ion-title>{{ t('session.plates.title') }}</ion-title>
-            <ion-button slot="end" fill="clear" @click="platesLoad = undefined">
-              {{ t('session.plates.close') }}
-            </ion-button>
-          </ion-toolbar>
-        </ion-header>
-        <ion-content class="ion-padding">
-          <PlateCalculator v-if="platesLoad !== undefined" :load-kg="platesLoad" />
-        </ion-content>
-      </ion-modal>
+      <AppModal
+        :open="platesLoad !== undefined"
+        :title="t('session.plates.title')"
+        :close-label="t('session.plates.close')"
+        @close="platesLoad = undefined"
+      >
+        <PlateCalculator v-if="platesLoad !== undefined" :load-kg="platesLoad" />
+      </AppModal>
     </ion-content>
   </ion-page>
 </template>
