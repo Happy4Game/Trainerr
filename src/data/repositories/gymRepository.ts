@@ -151,9 +151,15 @@ async function upsertMachine(
   value: SqlValue,
 ): Promise<void> {
   // `column` comes from the fixed MachineColumn list above, never from user input.
+  // The row is found by (gym, exercise), never by its id: after a machine split
+  // (moveMachineData) the "gym:exercise" id belongs to the other machine, so a
+  // new row gets a random id then.
   await db.run(
-    `INSERT INTO gym_machine (id, gym_id, exercise_id, ${column}) VALUES (?, ?, ?, ?)
+    `INSERT INTO gym_machine (id, gym_id, exercise_id, ${column})
+       VALUES (
+         CASE WHEN EXISTS (SELECT 1 FROM gym_machine WHERE id = ?) THEN lower(hex(randomblob(8))) ELSE ? END,
+         ?, ?, ?)
        ON CONFLICT (gym_id, exercise_id) DO UPDATE SET ${column} = excluded.${column}`,
-    [`${gymId}:${exerciseId}`, gymId, exerciseId, value],
+    [`${gymId}:${exerciseId}`, `${gymId}:${exerciseId}`, gymId, exerciseId, value],
   );
 }

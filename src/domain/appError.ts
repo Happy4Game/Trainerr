@@ -12,7 +12,8 @@ export type AppErrorCode =
   | 'csvHasWeights'
   | 'csvUnknownWorkouts'
   | 'csvUnknownLoads'
-  | 'csvUnknownWeights';
+  | 'csvUnknownWeights'
+  | 'unreadablePhoto';
 
 export class AppError extends Error {
   readonly code: AppErrorCode;

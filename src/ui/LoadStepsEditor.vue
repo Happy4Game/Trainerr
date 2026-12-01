@@ -39,8 +39,9 @@ function remove(load: number): void {
 const generated = computed(() => {
   const [a, step, b] = [first.value, increment.value, last.value].map(parseLoad);
   if (a === undefined || step === undefined || b === undefined || b < a) return undefined;
-  const steps = uniformSteps(a, b, step);
-  return steps.length <= 200 ? steps.map(fromInput) : undefined;
+  // Counted before building the list: a tiny step (0.00001) would freeze the screen.
+  if ((b - a) / step >= 200) return undefined;
+  return uniformSteps(a, b, step).map(fromInput);
 });
 
 function generate(): void {

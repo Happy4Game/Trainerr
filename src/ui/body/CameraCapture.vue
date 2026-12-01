@@ -63,6 +63,7 @@ const shot = ref<string>();
 const video = ref<HTMLVideoElement>();
 let stream: MediaStream | undefined;
 let ticking: ReturnType<typeof setInterval> | undefined;
+let openings = 0;
 
 /** Transparent 1 × 1 GIF: no grey placeholder from the WebView before the first image. */
 const EMPTY_POSTER = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
@@ -76,16 +77,21 @@ async function start(): Promise<void> {
     problem.value = 'unsupported';
     return;
   }
+  // Flipping while the camera opens starts again: only the last opening counts,
+  // an earlier one is closed as soon as it arrives (or the camera stays on).
+  const attempt = ++openings;
   try {
-    stream = await openCamera(facing.value);
-    if (!props.open) return stop();
+    const opened = await openCamera(facing.value);
+    if (attempt !== openings || !props.open) return stopCamera(opened);
+    stream = opened;
     if (video.value) {
       video.value.srcObject = stream;
-      await video.value.play().catch(() => undefined);
+      await video.value.play();
     }
     cameras.value = await cameraCount();
   } catch (error) {
-    problem.value = cameraProblem(error);
+    // A newer opening interrupts this one's play(): not a problem to show.
+    if (attempt === openings) problem.value = cameraProblem(error);
   }
 }
 
@@ -95,6 +101,7 @@ function playing(): void {
 }
 
 function stop(): void {
+  openings++;
   if (ticking) clearInterval(ticking);
   ticking = undefined;
   countdown.value = 0;

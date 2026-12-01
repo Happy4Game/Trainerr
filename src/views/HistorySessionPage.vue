@@ -46,6 +46,7 @@ import { useCardioText } from '@/ui/cardio/useCardioText';
 import { useCardio } from '@/ui/session/useCardio';
 import { useSession } from '@/ui/session/useSession';
 import { useUnits } from '@/ui/useUnits';
+import { todayIso } from '@/ui/today';
 
 const props = defineProps<{ id: string }>();
 const DIFFICULTIES: readonly Difficulty[] = ['easy', 'ok', 'hard', 'fail'];
@@ -130,13 +131,19 @@ const confirmingDelete = ref(false);
 /** Number of a work set among the work sets of its exercise: warm-ups are not counted. */
 const workNumber = (sets: readonly StoredSet[], index: number) =>
   sets.slice(0, index + 1).filter((s) => !s.warmup).length;
-const number = (value: unknown) => Number(String(value ?? '').replace(',', '.'));
+/** A typed number; NaN for an empty field, so that clearing a field never saves 0. */
+const number = (value: unknown) => {
+  const text = String(value ?? '').trim();
+  return text === '' ? NaN : Number(text.replace(',', '.'));
+};
 
 async function change(
   set: StoredSet,
   values: Partial<Pick<StoredSet, 'loadKg' | 'reps' | 'difficulty'>>,
 ) {
   const next = { loadKg: set.loadKg, reps: set.reps, difficulty: set.difficulty, ...values };
+  // Reps by half at most, as during a session: 8,37 is kept as 8,5.
+  next.reps = Math.round(next.reps * 2) / 2;
   if (!(next.loadKg >= 0) || !(next.reps > 0)) return;
   await session.editHistory((db) => updateSet(db, set.id, next));
 }
@@ -164,7 +171,8 @@ async function addExercise(exerciseId: string) {
 
 /** A session left without any set (added from the history, then nothing typed) is not kept. */
 onIonViewDidLeave(async () => {
-  if (past.value && past.value.sets.length === 0 && cardioLogs.value.length === 0) {
+  const p = past.value;
+  if (p && p.sets.length === 0 && cardioLogs.value.length === 0 && !p.note?.trim()) {
     await session.editHistory((db) => deleteSession(db, props.id));
   }
 });
@@ -195,8 +203,10 @@ async function remove() {
           :label="t('historyEdit.date')"
           label-placement="stacked"
           :value="past.date"
+          :max="todayIso()"
           @ion-change="
             $event.detail.value &&
+            String($event.detail.value) <= todayIso() &&
             session.editHistory((db) => setSessionDate(db, past!.id, String($event.detail.value)))
           "
         />

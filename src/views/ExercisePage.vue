@@ -19,6 +19,7 @@ import {
 } from '@ionic/vue';
 import { Star } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
+import { shownErrors } from '@/ui/errorText';
 import { useI18n } from 'vue-i18n';
 import type { MuscleId } from '@/domain/muscles';
 import { repRangeFor } from '@/domain/progression';
@@ -51,10 +52,15 @@ const {
   saveSetup,
   savePlatePhoto,
 } = useCatalog();
-async function onPhoto(event: Event): Promise<void> {
-  const file = (event.target as HTMLInputElement).files?.[0];
+const photoError = ref<string>();
+/** An unreadable image says so; the field is emptied so the same file can be picked again. */
+const onPhoto = shownErrors((text) => (photoError.value = text))(async (event: Event) => {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = '';
+  photoError.value = undefined;
   if (file) await savePlatePhoto(props.id, await readPhoto(file));
-}
+});
 const entry = entryOf(props.id);
 const { active: activeSession } = useSession();
 const sessionInProgress = computed(() => activeSession.value !== undefined);
@@ -280,6 +286,7 @@ const muscleList = (muscles: readonly MuscleId[]) =>
                 }}
                 <input type="file" accept="image/*" capture="environment" @change="onPhoto" />
               </label>
+              <p v-if="photoError" role="alert">{{ photoError }}</p>
               <ion-button
                 v-if="entry.platePhoto"
                 fill="clear"

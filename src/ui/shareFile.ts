@@ -51,5 +51,6 @@ export async function shareOrDownload(name: string, content: Blob, title: string
   link.href = url;
   link.download = name;
   link.click();
-  URL.revokeObjectURL(url);
+  // Safari reads the file after click() returns: revoked at once, the download is empty.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }

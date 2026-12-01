@@ -949,7 +949,8 @@
       "delete": "Supprimer cette photo",
       "deleteConfirm": "Oui, supprimer définitivement",
       "link": "Ma galerie ({count} photo) | Ma galerie ({count} photos)",
-      "linkEmpty": "Ouvrir ma galerie"
+      "linkEmpty": "Ouvrir ma galerie",
+      "unreadable": "{count} photo n'a pas pu être lue (format non pris en charge ?) : les autres sont importées. | {count} photos n'ont pas pu être lues (format non pris en charge ?) : les autres sont importées."
     },
     "camera": {
       "title": "Prendre une photo",
@@ -1318,7 +1319,8 @@
       "autoFinish": "Séance clôturée toute seule",
       "photoPoses": "Photos : poses guidées et galerie",
       "privacyDecember": "Vie privée : tes photos restent chez toi",
-      "adviceDecember": "Des conseils écrits à l'avance, sans IA"
+      "adviceDecember": "Des conseils écrits à l'avance, sans IA",
+      "reliabilityDecember": "Plus fiable"
     },
     "items": {
       "mascotCheers": "Une mascotte vient te féliciter quand tu finis une séance, bats un record, lances ta 1re série ou passes la moitié de la séance, avec des confettis en fin de séance. Elle sort de derrière la barre du bas, sans jamais la cacher.",
@@ -1395,7 +1397,7 @@
       "testSetQuestion": "Après une série test, l'appli demande clairement : « Trop léger ? Tu aurais pu faire 3 reps de plus ? »",
       "usualLoadsToday": "Tu t'entraînes déjà ? Note tes charges habituelles dès la page Aujourd'hui, avant ta première séance.",
       "photoGallery": "Historique › Corps › Ma galerie : tes photos mois par mois, avec le nombre de séances faites à chaque photo.",
-      "photoImport": "Prends une photo devant le miroir ou importe celles de ta galerie, en une fois. La date se corrige si besoin.",
+      "photoImport": "Importer plusieurs photos : une photo illisible n'arrête plus les autres, et l'appli le dit.",
       "photoCompare": "Nouvelle page « Comparer » : choisis les deux photos (ou « il y a 1, 3, 6 mois »), côte à côte, avec un curseur ou en fondu, et l'écart de poids entre les deux.",
       "cardioSessions": "Séance › « Ajouter du cardio à mes séances » : choisis la machine, la durée, et avant ou après la muscu, avec le conseil des études pour ta séance du jour.",
       "cardioLog": "Pendant la séance, saisis tes perfs de cardio : durée, distance, vitesse, pente, niveau, cadence, fréquence cardiaque et calories, selon la machine.",
@@ -1454,7 +1456,11 @@
       "galleryCopiesRemoved": "L'option « Voir mes photos dans l'appli Photos » disparaît : les copies déjà dans l'album Trainerr sont retirées.",
       "weeklyAdvice": "Aujourd'hui affiche un conseil de la semaine, avec sa source : il te relance après une semaine sans séance, repère un exercice qui stagne, ou te montre une fiche « Bien débuter ».",
       "moreTips": "4 nouvelles fiches (séries par muscle, lourd ou léger, repos entre les séries, ordre des exercices), et toutes les fiches de santé citent maintenant leur source.",
-      "noServer": "Les défis entre amis et le coach IA sont retirés : plus aucun compte, rien ne quitte ton téléphone."
+      "noServer": "Les défis entre amis et le coach IA sont retirés : plus aucun compte, rien ne quitte ton téléphone.",
+      "splitMachine": "Après la question « presse 45° ou horizontale ? », l'ancienne machine peut de nouveau être mise en favori ou réglée.",
+      "errorsShown": "Export, partage, import CSV, restauration et suppression des données disent maintenant quand ça échoue, au lieu de ne rien faire.",
+      "cameraStuck": "La caméra ne reste plus bloquée sur « Ouverture… », et s'éteint bien si on la retourne pendant son ouverture.",
+      "pastSessionEdit": "Séance passée : vider une charge n'enregistre plus 0 kg, la date ne peut plus être dans le futur, et une séance avec seulement une note est gardée."
     }
   },
   "data": {
@@ -2136,6 +2142,7 @@
     "csvUnknownWorkouts": "Format de fichier non reconnu (Strong, Hevy ou Trainerr).",
     "csvUnknownLoads": "Format de fichier non reconnu (exercise, load_kg, reps).",
     "csvUnknownWeights": "Format de fichier non reconnu (date, weight_kg).",
+    "unreadablePhoto": "Cette image ne peut pas être lue (format non pris en charge ?). Essaie une photo en JPEG ou PNG.",
     "unexpected": "Ça n'a pas marché. Réessaie ; si ça recommence, envoie-nous un retour depuis les Réglages."
   },
   "decor": {

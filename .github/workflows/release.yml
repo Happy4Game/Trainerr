@@ -1,11 +1,15 @@
 name: Publier l'APK
 
-# À chaque push sur main : APK signé avec la clé de l'appli, publié comme
-# GitHub Release (APK + latest.json). L'appli Android y cherche ses mises à jour.
+# À chaque push sur main, une fois la CI au vert : APK signé avec la clé de
+# l'appli, publié comme GitHub Release (APK + latest.json). L'appli Android y
+# cherche ses mises à jour. Une CI rouge ne publie rien.
 # Secrets à créer : voir docs/mises-a-jour.md.
+# https://docs.github.com/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#workflow_run
 
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
 
 permissions:
@@ -18,9 +22,15 @@ concurrency:
 
 jobs:
   release:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
+    env:
+      # Le commit que la CI a vérifié, pas un plus récent poussé entre-temps.
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
 
       - name: Numéro de version
         # Numéro d'exécution + 1 : l'APK 1.0.0 installé à la main (versionCode 1)
@@ -103,7 +113,7 @@ jobs:
           gh release create "v$VERSION_NAME" release/* \
             --title "Trainerr $VERSION_NAME" \
             --notes "$(git log -1 --pretty=%s)" \
-            --target "$GITHUB_SHA"
+            --target "$RELEASE_SHA"
 
       - name: Effacer la clé
         if: always()

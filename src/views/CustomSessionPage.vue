@@ -68,7 +68,12 @@ const chosen = computed(() =>
 );
 const issues = computed(() => orderIssues(chosen.value));
 function fixOrder(): void {
-  exerciseIds.value = recommendedOrder(chosen.value).map((e) => e.id);
+  // Exercises missing from the catalog (an old machine…) stay, at the end: only known ones move.
+  const known = new Set(chosen.value.map((e) => e.id));
+  exerciseIds.value = [
+    ...recommendedOrder(chosen.value).map((e) => e.id),
+    ...exerciseIds.value.filter((id) => !known.has(id)),
+  ];
 }
 const canSave = computed(() => name.value.trim() !== '' && exerciseIds.value.length > 0);
 

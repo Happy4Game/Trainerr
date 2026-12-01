@@ -20,7 +20,7 @@ import {
   type EncryptedFile,
 } from '@/data/crypto/backupCrypto';
 import { AppError } from '@/domain/appError';
-import { errorText } from '@/ui/errorText';
+import { errorText, shownErrors } from '@/ui/errorText';
 import ImportCsv from '@/ui/ImportCsv.vue';
 import { useSession } from '@/ui/session/useSession';
 import { deleteProgressFile } from '@/ui/progressBackup';
@@ -42,15 +42,18 @@ const session = useSession();
 const { settings } = useSettings();
 const { load } = useUnits();
 
+/** Exports, sharing and deleting say when they fail. */
+const guarded = shownErrors((text) => (message.value = text));
+
 async function backupText(): Promise<string> {
   const { db } = await openAppDatabase();
   return JSON.stringify(await exportBackup(db), null, 1);
 }
 
-async function exportJson(): Promise<void> {
+const exportJson = guarded(async (): Promise<void> => {
   const content = new Blob([await backupText()], { type: 'application/json' });
   await shareOrDownload(`trainerr-${todayIso()}.json`, content, t('data.export'));
-}
+});
 
 /** Encrypted with a password: can be stored on any cloud (Drive…) through the share menu. */
 async function exportEncrypted(): Promise<void> {
@@ -73,13 +76,13 @@ async function exportEncrypted(): Promise<void> {
   }
 }
 
-async function exportCsv(): Promise<void> {
+const exportCsv = guarded(async (): Promise<void> => {
   const { db } = await openAppDatabase();
   const content = new Blob([await exportSetsCsv(db)], { type: 'text/csv;charset=utf-8' });
   await shareOrDownload(`trainerr-series-${todayIso()}.csv`, content, t('data.exportCsv'));
-}
+});
 
-async function shareWithCoach(): Promise<void> {
+const shareWithCoach = guarded(async (): Promise<void> => {
   const s = settings.value;
   if (!s) return;
   const nameOf = (id: string) => {
@@ -119,7 +122,7 @@ async function shareWithCoach(): Promise<void> {
     new Blob([html], { type: 'text/html;charset=utf-8' }),
     t('coach.title'),
   );
-}
+});
 
 /** A file that is not JSON at all (a photo, a CSV…) is not a backup. */
 function parseJson(text: string): unknown {
@@ -137,36 +140,30 @@ async function restore(text: string): Promise<void> {
   window.location.reload();
 }
 
-async function onFile(event: Event): Promise<void> {
-  const file = (event.target as HTMLInputElement).files?.[0];
+const onFile = guarded(async (event: Event): Promise<void> => {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  // Emptied at once: the same file can be picked again after an error.
+  input.value = '';
   if (!file) return;
-  try {
-    const content = parseJson(await file.text());
-    if (isEncryptedFile(content)) {
-      pending.value = content;
-      return;
-    }
-    await restore(JSON.stringify(content));
-  } catch (error) {
-    message.value = errorText(error);
+  const content = parseJson(await file.text());
+  if (isEncryptedFile(content)) {
+    pending.value = content;
+    return;
   }
-}
+  await restore(JSON.stringify(content));
+});
 
-async function unlock(): Promise<void> {
-  if (!pending.value) return;
-  try {
-    await restore(await decryptText(pending.value, unlockPassword.value));
-  } catch (error) {
-    message.value = errorText(error);
-  }
-}
+const unlock = guarded(async (): Promise<void> => {
+  if (pending.value) await restore(await decryptText(pending.value, unlockPassword.value));
+});
 
-async function deleteAll(): Promise<void> {
+const deleteAll = guarded(async (): Promise<void> => {
   const { db } = await openAppDatabase();
   await deleteAllUserData(db);
   await deleteProgressFile();
   window.location.reload();
-}
+});
 </script>
 
 <template>
