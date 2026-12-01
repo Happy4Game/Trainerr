@@ -135,7 +135,8 @@ const typing = ref(false);
 const typed = ref('');
 const loadInput = ref<InstanceType<typeof IonInput>>();
 async function startTyping(): Promise<void> {
-  typed.value = n(toDisplay(load.value));
+  // No thousands separator: "1,080 lb" would read back as 1.08.
+  typed.value = n(toDisplay(load.value), { useGrouping: false });
   typing.value = true;
   await nextTick();
   await loadInput.value?.$el.setFocus();

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NoteField from '@/ui/NoteField.vue';
 import {
   IonBackButton,
   IonButton,
@@ -13,7 +14,6 @@ import {
   IonItem,
   IonLabel,
   IonPage,
-  IonTextarea,
   IonTitle,
   IonToolbar,
 } from '@ionic/vue';
@@ -298,14 +298,11 @@ const muscleList = (muscles: readonly MuscleId[]) =>
               </ion-button>
             </div>
             <ion-item lines="none">
-              <ion-textarea
-                :model-value="entry.note ?? ''"
+              <NoteField
+                :value="entry.note"
                 :label="t('exercise.machine.note')"
-                label-placement="stacked"
                 :placeholder="t('exercise.machine.notePlaceholder')"
-                auto-grow
-                :debounce="400"
-                @ion-input="saveNote(exercise.id, String($event.detail.value ?? ''))"
+                @save="saveNote(exercise.id, $event)"
               />
             </ion-item>
           </ion-card-content>

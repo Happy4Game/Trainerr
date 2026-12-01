@@ -703,7 +703,8 @@
       "sessionsRange": "Made for {min} to {max} sessions",
       "sessionsOne": "Made for {n} sessions",
       "frequency": "each muscle ≈ {n} times a week"
-    }
+    },
+    "progress": "Step {step} of {total}"
   },
   "planning": {
     "week": "Your week",
@@ -894,6 +895,7 @@
     "privacy": "This data stays on your phone and is never synced.",
     "cm": "{value} cm",
     "delete": "Delete this measurement",
+    "deleteConfirm": "Delete?",
     "protein": {
       "title": "Protein",
       "target": "Target: about {grams} g of protein a day (1.6 g per kg of body weight).",
@@ -1276,6 +1278,7 @@
     "title": "What's new",
     "help": "What changed in each update",
     "titles": {
+      "detailsDecember": "A thousand small details",
       "fixesDecember": "Important fixes",
       "mascot": "A mascot and a lively look",
       "smoothMotion": "A smoother app",
@@ -1398,7 +1401,7 @@
       "usualLoadsToday": "Already training? Note your usual loads right from Today, before your first session.",
       "photoGallery": "History › Body › My gallery: your photos month by month, with the sessions done at each photo.",
       "photoImport": "Importing several photos: an unreadable photo no longer stops the others, and the app says so.",
-      "photoCompare": "New \"Compare\" page: pick the two photos (or \"1, 3, 6 months ago\"), side by side, with a slider or a fade, and the weight change between them.",
+      "photoCompare": "Comparing another photo now opens that comparison, and one photo can no longer be both “before” and “after”.",
       "cardioSessions": "Session › “Add cardio to my sessions”: pick the machine, the duration, and before or after the weights, with the advice of the studies for today's session.",
       "cardioLog": "During the session, log your cardio results: time, distance, speed, incline, level, cadence, heart rate and calories, depending on the machine.",
       "cardioCatalog": "Catalog › Cardio: each machine with the muscles worked and your results, and your week against the WHO bar (150 min).",
@@ -1460,7 +1463,16 @@
       "splitMachine": "After the “45° or horizontal leg press?” question, the old machine can be starred or set up again.",
       "errorsShown": "Export, sharing, CSV import, restore and data deletion now say when they fail, instead of doing nothing.",
       "cameraStuck": "The camera no longer stays stuck on “Opening…”, and turns off when flipped while opening.",
-      "pastSessionEdit": "Past session: clearing a load no longer saves 0 kg, the date can no longer be in the future, and a session with only a note is kept."
+      "pastSessionEdit": "Past session: clearing a load no longer saves 0 kg, the date can no longer be in the future, and a session with only a note is kept.",
+      "warmupCounted": "Warm-up: a set done on your own no longer skips a step of the ramp, the rest after a warm-up set is shorter (1 min at most), and the mascot no longer cheers an old set.",
+      "recordsToday": "Records: a set done today is compared with past sessions and today's sets, using the real load on assisted machines.",
+      "noteKept": "A note being typed is no longer wiped by a screen update.",
+      "screenOn": "Browser: the screen stays on during the session even after switching to another app.",
+      "cardioKept": "Cardio: an entry is no longer lost if the session closes meanwhile, a double tap saves it once, and correcting an entry keeps its note.",
+      "weighingConfirm": "A weighing or measurement is deleted with two taps: a slipping finger no longer erases it.",
+      "biggerButtons": "Small buttons and chips are easier to tap (at least 48 px), and screen readers read the calendar, catalog and cardio better.",
+      "fewerNudges": "Reminders to get back to training stop after 5 without a session, instead of going on forever.",
+      "iosFrench": "iPhone: the camera access request is in French."
     }
   },
   "data": {
@@ -2159,7 +2171,8 @@
       "rest2": "Next machine soon, keep it up!",
       "rest3": "Breathe, relax your shoulders.",
       "rest4": "Every set counts, you're moving forward!",
-      "rest5": "Focus on the next set."
+      "rest5": "Focus on the next set.",
+      "allDone": "All done, well played! End the session whenever you like."
     },
     "celebrations": {
       "session": {

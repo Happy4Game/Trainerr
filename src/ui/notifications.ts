@@ -5,7 +5,7 @@ import { listDoneSessions } from '@/data/repositories/sessionRepository';
 import { listMeasurements } from '@/data/repositories/bodyRepository';
 import { getSettings, type Settings } from '@/data/repositories/settingsRepository';
 import { addDays, daysBetween, startOfWeek } from '@/domain/dates';
-import { planNotifications, type PlannedNotification } from '@/domain/notifications';
+import { ignoredNudges, planNotifications, type PlannedNotification } from '@/domain/notifications';
 import { dueTemplate, planFromToday } from '@/domain/planning';
 import { rotationFor } from '@/domain/trainingModels';
 import { TIPS } from '@/data/content/tips';
@@ -91,7 +91,7 @@ export async function rescheduleNotifications(settings: Settings): Promise<void>
       sessionsPerWeek: settings.sessionsPerWeek,
       // Rest comes first: no nudge in the 3 days after a reported discomfort.
       recentDiscomfort: (settings.discomforts ?? []).some((d) => daysBetween(d.date, date) <= 3),
-      ignoredNudges: 0,
+      ignoredNudges: ignoredNudges(last?.date, date, settings.sessionsPerWeek),
       // A different card each week.
       tipId: TIPS[Math.floor(Date.parse(date) / (7 * 86_400_000)) % TIPS.length]?.id ?? 'protein',
     });

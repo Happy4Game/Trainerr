@@ -71,11 +71,11 @@ function assertNotEmpty(steps: LoadSteps): void {
   if (steps.length === 0) throw new Error('No load steps configured for this machine.');
 }
 
-/** Reads a load typed by the user: "2,5", "2.5" or "52 kg". Undefined if not a positive number. */
+/** Reads a load typed by the user: "2,5", "2.5", "52 kg" or "120 lb". Undefined if not a positive number. */
 export function parseLoad(text: string): number | undefined {
   const cleaned = text
     .trim()
-    .replace(/\s*kg$/i, '')
+    .replace(/\s*(kg|lbs?)$/i, '')
     .replace(',', '.');
   if (!/^\d+(\.\d+)?$/.test(cleaned)) return undefined;
   const value = Number(cleaned);

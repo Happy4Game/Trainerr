@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_NOTIFICATION_PREFS,
   MAX_IGNORED_NUDGES,
+  ignoredNudges,
   planNotifications,
   withDefaultKinds,
   type NotificationInput,
@@ -260,5 +261,32 @@ describe('motivation notifications', () => {
       }),
     );
     expect(plan.notifications).toEqual([]);
+  });
+});
+
+describe('ignoredNudges', () => {
+  // 3 sessions a week: a session every 3 days, a nudge 3 days later, so one every 6 days.
+  it('counts one nudge per spacing since the last session', () => {
+    expect(ignoredNudges(undefined, '2026-03-30', 3)).toBe(0);
+    expect(ignoredNudges('2026-03-01', '2026-03-06', 3)).toBe(0);
+    expect(ignoredNudges('2026-03-01', '2026-03-07', 3)).toBe(1);
+    expect(ignoredNudges('2026-03-01', '2026-03-31', 3)).toBe(MAX_IGNORED_NUDGES);
+  });
+
+  it('stops the nudges once MAX_IGNORED_NUDGES were ignored', () => {
+    const today = '2026-03-31';
+    const lastSessionDate = '2026-03-01';
+    const plan = (ignored: number) =>
+      planNotifications(
+        input({
+          today,
+          lastSessionDate,
+          plannedSessions: [],
+          sessionsPerWeek: 3,
+          ignoredNudges: ignored,
+        }),
+      ).notifications.some((n) => n.kind === 'nudge');
+    expect(plan(0)).toBe(true);
+    expect(plan(ignoredNudges(lastSessionDate, today, 3))).toBe(false);
   });
 });

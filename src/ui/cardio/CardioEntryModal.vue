@@ -89,12 +89,17 @@ const parse = (value: string | undefined) => {
   return trimmed === '' ? undefined : Number(trimmed);
 };
 
+/** Only the values that are set. */
+const pick = (o: Record<string, unknown>) =>
+  Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
+
 function save(): void {
   const entry: Record<string, unknown> = {
     cardioId: cardioId.value,
     minutes: parse(minutes.value),
     ...(effort.value ? { effort: effort.value } : {}),
-    ...(props.position ? { position: props.position } : {}),
+    // Not typed here: a correction keeps them as they were.
+    ...pick({ position: props.position ?? props.initial?.position, note: props.initial?.note }),
   };
   for (const field of machine.value?.fields ?? []) {
     const value = parse(values.value[field]);
@@ -224,7 +229,7 @@ const invalidText = computed(() =>
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 44px;
+  min-height: var(--tr-touch);
   padding: 6px 12px;
   border: 1px solid var(--ion-color-primary);
   border-radius: var(--tr-radius-pill);

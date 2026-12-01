@@ -114,9 +114,14 @@ watch(index, async () => {
   if (!autoStart) return;
   autoStart = false;
   await nextTick();
-  startTimer();
+  // Closed in the meantime: no ticker left running behind the screen.
+  if (!unmounted) startTimer();
 });
-onBeforeUnmount(stopTicker);
+let unmounted = false;
+onBeforeUnmount(() => {
+  unmounted = true;
+  stopTicker();
+});
 
 const running = computed(() => endsAt.value !== undefined);
 const started = computed(() => running.value || pausedLeft.value !== undefined);

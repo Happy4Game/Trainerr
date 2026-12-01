@@ -48,3 +48,23 @@ export function warmupRamp(input: {
   }
   return sets;
 }
+
+/**
+ * Where the user is in the ramp: each step done (a warm-up set at its load)
+ * or passed moves it on. A warm-up set of the user's own at another load (at
+ * the work load, say) counts for nothing: the ramp neither jumps a step nor
+ * skips to a lighter one.
+ */
+export function rampPosition(
+  ramp: readonly WarmupSet[],
+  warmupLoadsDone: readonly number[],
+  passed: number,
+): number {
+  const left = [...warmupLoadsDone];
+  const done = ramp.filter((set) => {
+    const i = left.indexOf(set.loadKg);
+    if (i >= 0) left.splice(i, 1);
+    return i >= 0;
+  }).length;
+  return Math.min(ramp.length, done + passed);
+}

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NoteField from '@/ui/NoteField.vue';
 import { useTemplateName } from '@/ui/useTemplateName';
 import {
   IonButton,
@@ -11,7 +12,6 @@ import {
   IonItem,
   IonModal,
   IonPage,
-  IonTextarea,
   IonTitle,
   IonToast,
   IonToolbar,
@@ -313,15 +313,32 @@ watch(
     if (record) celebrate('record');
   },
 );
+// A session closed by itself (10 min after the last set) is not cheered: the user has left.
 watch(phase, (now, before) => {
-  if (now === 'finished' && before === 'active') celebrate('session');
+  if (now === 'finished' && before === 'active' && !session.summary.value?.autoFinished) {
+    celebrate('session');
+  }
 });
 // Smaller moments, so that the mascot does not only show at the end.
 const workSetCount = computed(() => loggedSets.value.filter((set) => !set.warmup).length);
+/** Sessions already cheered for their first set: an undo and redo cheers once. */
+const firstSetCheered = new Set<string>();
 watch(workSetCount, (now, before) => {
-  if (before === 0 && now === 1) celebrate('firstSet');
+  const current = active.value;
+  const last = current?.sets.at(-1);
+  // Logged a moment ago, not a session read again when the app reopens.
+  const justLogged = last?.doneAt !== undefined && Date.now() - last.doneAt < 10_000;
+  if (before === 0 && now === 1 && current && justLogged && !firstSetCheered.has(current.id)) {
+    firstSetCheered.add(current.id);
+    celebrate('firstSet');
+  }
 });
-const machinesDone = computed(() => progress.value.filter((e) => e.status === 'done').length);
+/** Machines really done: passing machines is not half of the session done. */
+const machinesDone = computed(
+  () =>
+    progress.value.filter((e) => e.status === 'done' && session.workSetsInSession(e.id).length > 0)
+      .length,
+);
 watch(machinesDone, (now, before) => {
   const total = progress.value.length;
   const half = Math.ceil(total / 2);
@@ -454,10 +471,10 @@ async function logWarmup(): Promise<void> {
           </div>
           <p v-if="lastLogged" :key="lastLogged.id" class="just-logged" role="status">
             ✓ {{ t('setEdit.last', { set: lastLogged.label }) }}
-            <button type="button" class="link" @click="editing = lastLogged">
+            <button type="button" class="link tr-hit" @click="editing = lastLogged">
               {{ t('setEdit.fix') }}
             </button>
-            <button type="button" class="link" @click="wrongMachine = lastLogged.exerciseId">
+            <button type="button" class="link tr-hit" @click="wrongMachine = lastLogged.exerciseId">
               {{ t('setEdit.wrongMachine.title') }}
             </button>
           </p>
@@ -747,14 +764,11 @@ async function logWarmup(): Promise<void> {
         </section>
 
         <ion-item lines="none" class="note">
-          <ion-textarea
-            :model-value="active.note ?? ''"
+          <NoteField
+            :value="active.note"
             :label="t('session.note')"
-            label-placement="stacked"
             :placeholder="t('session.notePlaceholder')"
-            auto-grow
-            :debounce="500"
-            @ion-input="session.saveNote(String($event.detail.value ?? ''))"
+            @save="session.saveNote($event)"
           />
         </ion-item>
 

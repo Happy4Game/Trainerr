@@ -82,12 +82,13 @@ function reset(): void {
 }
 
 // From a link: the photo asked, its pose, and the first photo of that pose before it.
-let started = false;
+// Ionic keeps the page alive: a new link (another photo) is applied again.
+let applied: string | undefined;
 watch(
-  photos,
-  (list) => {
-    if (started || list.length === 0) return;
-    started = true;
+  [photos, () => [query('before'), query('after'), query('pose')].join('|')],
+  ([list, link]) => {
+    if (link === applied || list.length === 0 || !route.path.endsWith('/photos/compare')) return;
+    applied = link;
     const asked = byId(query('after')) ?? byId(query('before'));
     const askedPose = query('pose');
     pose.value = isPose(askedPose) ? askedPose : (asked?.pose ?? newest.value?.pose ?? 'all');
@@ -97,6 +98,13 @@ watch(
   },
   { immediate: true },
 );
+
+/** One photo cannot be both "before" and "after": picking it on one side swaps them. */
+function pick(side: 'before' | 'after', id: string): void {
+  const [mine, other] = side === 'before' ? [beforeId, afterId] : [afterId, beforeId];
+  if (other.value === id) other.value = mine.value;
+  mine.value = id;
+}
 
 function changePose(value: PhotoPose | 'all'): void {
   pose.value = value;
@@ -112,7 +120,8 @@ function shortcut(months: number): BodyPhoto | undefined {
   return closestPhoto(older, addDays(after.date, -30 * months));
 }
 function pickFirst(): void {
-  beforeId.value = shown.value[0]?.id ?? '';
+  const first = shown.value[0];
+  if (first) pick('before', first.id);
 }
 
 function swap(): void {
@@ -142,8 +151,7 @@ const shortDate = (date: string) =>
 /** Asked from the full-screen photo: that one becomes "after". */
 function compareWith(photo: BodyPhoto): void {
   viewed.value = undefined;
-  afterId.value = photo.id;
-  if (beforeId.value === photo.id) pickFirst();
+  pick('after', photo.id);
 }
 </script>
 
@@ -189,7 +197,7 @@ function compareWith(photo: BodyPhoto): void {
           </ion-segment>
 
           <div v-if="mode === 'side'" class="side">
-            <figure v-for="(p, i) in [pair.before, pair.after]" :key="p.id">
+            <figure v-for="(p, i) in [pair.before, pair.after]" :key="i">
               <button
                 type="button"
                 class="photo-button"
@@ -276,7 +284,7 @@ function compareWith(photo: BodyPhoto): void {
               class="chip"
               :disabled="!shortcut(m)"
               :aria-pressed="shortcut(m)?.id === pair.before.id"
-              @click="beforeId = shortcut(m)?.id ?? beforeId"
+              @click="pick('before', shortcut(m)?.id ?? beforeId)"
             >
               {{ t('body.compare.monthsAgo', m) }}
             </button>
@@ -301,7 +309,7 @@ function compareWith(photo: BodyPhoto): void {
                 :class="{ selected: (side === 'before' ? beforeId : afterId) === p.id }"
                 :aria-pressed="(side === 'before' ? beforeId : afterId) === p.id"
                 :aria-label="t(`body.compare.pickNamed.${side}`, { date: shortDate(p.date) })"
-                @click="side === 'before' ? (beforeId = p.id) : (afterId = p.id)"
+                @click="pick(side, p.id)"
               >
                 <img :src="p.photo" alt="" />
                 <span>{{ shortDate(p.date) }}</span>

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { IonButton } from '@ionic/vue';
 import { Pencil } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { cardioMachine, type CardioEntry, type DatedCardio } from '@/domain/cardio';
+import { oneAtATime } from '@/ui/oneAtATime';
 import { useCardio } from '@/ui/session/useCardio';
 import { useSession } from '@/ui/session/useSession';
 import CardioEntryModal from './CardioEntryModal.vue';
@@ -41,20 +42,26 @@ const initial = computed<Partial<CardioEntry> | undefined>(
     (plan.value ? { cardioId: plan.value.cardioId, minutes: plan.value.minutes } : undefined),
 );
 
+/** The session the entry goes with: kept when the session closes by itself meanwhile. */
+const target = ref<{ id: string; date: string }>();
 function openNew(): void {
   editing.value = undefined;
   open.value = true;
 }
-async function save(entry: CardioEntry): Promise<void> {
-  if (!active.value) return;
+watch(open, (now) => {
+  if (now && active.value) target.value = { id: active.value.id, date: active.value.date };
+});
+// A double tap on "Save" stores the entry once.
+const once = oneAtATime();
+const save = once(async (entry: CardioEntry) => {
   if (editing.value) await cardio.update(editing.value.id, entry);
-  else await cardio.add(entry, active.value);
+  else if (target.value) await cardio.add(entry, target.value);
   open.value = false;
-}
-async function remove(): Promise<void> {
+});
+const remove = once(async () => {
   if (editing.value) await cardio.remove(editing.value.id);
   open.value = false;
-}
+});
 </script>
 
 <template>
@@ -84,7 +91,7 @@ async function remove(): Promise<void> {
           <button
             type="button"
             class="entry"
-            :aria-label="t('cardio.session.edit', { machine: text.name(entry.cardioId) })"
+            :aria-label="`${t('cardio.session.edit', { machine: text.name(entry.cardioId) })}, ${text.detail(entry)}`"
             @click="((editing = entry), (open = true))"
           >
             <CardioIcon :icon="cardioMachine(entry.cardioId)?.icon ?? 'activity'" :size="18" />
@@ -144,7 +151,7 @@ async function remove(): Promise<void> {
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 44px;
+  min-height: var(--tr-touch);
   padding: 8px 0;
   border: 0;
   background: none;

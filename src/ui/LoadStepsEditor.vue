@@ -132,8 +132,8 @@ function generate(): void {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 32px;
-  min-height: 32px;
+  min-width: var(--tr-touch);
+  min-height: var(--tr-touch);
   margin-inline-start: 4px;
   padding: 0;
   border: 0;

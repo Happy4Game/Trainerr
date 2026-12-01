@@ -51,6 +51,7 @@ export type CoachLine =
   | { readonly key: 'setsLeft'; readonly count: number }
   | { readonly key: 'lastSet' }
   | { readonly key: 'lastMachine' }
+  | { readonly key: 'allDone' }
   | { readonly key: 'record' }
   | { readonly key: 'rest'; readonly variant: number };
 
@@ -71,6 +72,8 @@ export function coachLine(input: {
   if (input.recordBeaten) return { key: 'record' };
   if (input.machinesLeft === 0 && input.setsLeftHere === 1) return { key: 'lastSet' };
   if (input.machinesLeft === 0 && input.setsLeftHere > 1) return { key: 'lastMachine' };
+  // Nothing left: never "next machine soon" on the last rest.
+  if (input.machinesLeft === 0 && input.setsLeftHere === 0) return { key: 'allDone' };
   if (input.setsLeftHere > 0) return { key: 'setsLeft', count: input.setsLeftHere };
   return { key: 'rest', variant: input.setsDone % REST_LINES };
 }

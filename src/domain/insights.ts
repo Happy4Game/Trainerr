@@ -301,11 +301,16 @@ export function recentRecords(
         .filter((s) => s.date === date)
         .flatMap((s) => s.sets.filter((set) => set.exerciseId === exerciseId)),
     );
+    // The set of that day: an older heaviest set would show under a newer date.
+    const shown =
+      date === record.bestLoad.date || !best
+        ? record.bestLoad
+        : { loadKg: best.set.loadKg, reps: best.set.reps };
     result.push({
       exerciseId,
       date,
-      loadKg: record.bestLoad.loadKg,
-      reps: record.bestLoad.reps,
+      loadKg: shown.loadKg,
+      reps: shown.reps,
       oneRepMax: best?.oneRepMax ?? record.bestOneRepMax.value,
     });
   }

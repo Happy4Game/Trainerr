@@ -275,8 +275,8 @@ const inSession = () => props.exercises.filter((e) => e.status !== 'done').map((
   flex-wrap: wrap;
 }
 .edit ion-button {
-  min-width: 44px;
-  min-height: 44px;
+  min-width: var(--tr-touch);
+  min-height: var(--tr-touch);
   margin: 0;
 }
 .visually-hidden {

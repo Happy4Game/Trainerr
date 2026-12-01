@@ -279,7 +279,7 @@ const confirmLoads = guarded(async (): Promise<void> => {
   margin-block: 8px;
 }
 select {
-  min-height: 44px;
+  min-height: var(--tr-touch);
   padding-inline: 8px;
   border: 1px solid var(--ion-color-medium);
   border-radius: 8px;

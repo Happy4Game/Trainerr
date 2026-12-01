@@ -703,7 +703,8 @@
       "sessionsRange": "Prévu pour {min} à {max} séances",
       "sessionsOne": "Prévu pour {n} séances",
       "frequency": "chaque muscle ≈ {n} fois par semaine"
-    }
+    },
+    "progress": "Étape {step} sur {total}"
   },
   "planning": {
     "week": "Ta semaine",
@@ -894,6 +895,7 @@
     "privacy": "Ces données restent sur ton téléphone et ne sont jamais synchronisées.",
     "cm": "{value} cm",
     "delete": "Supprimer cette mesure",
+    "deleteConfirm": "Supprimer ?",
     "protein": {
       "title": "Protéines",
       "target": "Cible : environ {grams} g de protéines par jour (1,6 g par kg de poids de corps).",
@@ -1276,6 +1278,7 @@
     "title": "Nouveautés",
     "help": "Ce qui a changé à chaque mise à jour",
     "titles": {
+      "detailsDecember": "Mille petits détails",
       "fixesDecember": "Corrections importantes",
       "mascot": "Une mascotte et un décor vivant",
       "smoothMotion": "Une appli plus fluide",
@@ -1398,7 +1401,7 @@
       "usualLoadsToday": "Tu t'entraînes déjà ? Note tes charges habituelles dès la page Aujourd'hui, avant ta première séance.",
       "photoGallery": "Historique › Corps › Ma galerie : tes photos mois par mois, avec le nombre de séances faites à chaque photo.",
       "photoImport": "Importer plusieurs photos : une photo illisible n'arrête plus les autres, et l'appli le dit.",
-      "photoCompare": "Nouvelle page « Comparer » : choisis les deux photos (ou « il y a 1, 3, 6 mois »), côte à côte, avec un curseur ou en fondu, et l'écart de poids entre les deux.",
+      "photoCompare": "Comparer une autre photo ouvre bien la nouvelle comparaison, et une photo ne peut plus être à la fois « avant » et « après ».",
       "cardioSessions": "Séance › « Ajouter du cardio à mes séances » : choisis la machine, la durée, et avant ou après la muscu, avec le conseil des études pour ta séance du jour.",
       "cardioLog": "Pendant la séance, saisis tes perfs de cardio : durée, distance, vitesse, pente, niveau, cadence, fréquence cardiaque et calories, selon la machine.",
       "cardioCatalog": "Catalogue › Cardio : chaque machine avec les muscles travaillés et tes perfs, et ta semaine comparée au repère de l'OMS (150 min).",
@@ -1460,7 +1463,16 @@
       "splitMachine": "Après la question « presse 45° ou horizontale ? », l'ancienne machine peut de nouveau être mise en favori ou réglée.",
       "errorsShown": "Export, partage, import CSV, restauration et suppression des données disent maintenant quand ça échoue, au lieu de ne rien faire.",
       "cameraStuck": "La caméra ne reste plus bloquée sur « Ouverture… », et s'éteint bien si on la retourne pendant son ouverture.",
-      "pastSessionEdit": "Séance passée : vider une charge n'enregistre plus 0 kg, la date ne peut plus être dans le futur, et une séance avec seulement une note est gardée."
+      "pastSessionEdit": "Séance passée : vider une charge n'enregistre plus 0 kg, la date ne peut plus être dans le futur, et une séance avec seulement une note est gardée.",
+      "warmupCounted": "Échauffement : une série faite seul ne fait plus sauter une étape de la montée, le repos après une série d'échauffement est plus court (1 min au plus), et la mascotte ne fête plus une série déjà ancienne.",
+      "recordsToday": "Records : une série d'aujourd'hui est comparée aux séances passées et à celles du jour, en charge réelle sur les machines assistées.",
+      "noteKept": "Une note en cours de saisie n'est plus effacée par une mise à jour de l'écran.",
+      "screenOn": "Navigateur : l'écran reste allumé pendant la séance même après être passé sur une autre appli.",
+      "cardioKept": "Cardio : une saisie n'est plus perdue si la séance se clôture entre-temps, un double appui n'enregistre qu'une fois, et corriger une saisie garde sa note.",
+      "weighingConfirm": "Une pesée ou une mesure se supprime en deux appuis : un doigt qui glisse ne l'efface plus.",
+      "biggerButtons": "Les petits boutons et les puces se touchent plus facilement (48 px au moins), et le lecteur d'écran lit mieux le calendrier, le catalogue et le cardio.",
+      "fewerNudges": "Les rappels pour reprendre s'arrêtent après 5 sans séance, au lieu de continuer sans fin.",
+      "iosFrench": "iPhone : la demande d'accès à la caméra est en français."
     }
   },
   "data": {
@@ -2159,7 +2171,8 @@
       "rest2": "Machine suivante bientôt, continue comme ça !",
       "rest3": "Respire, relâche les épaules.",
       "rest4": "Chaque série compte, tu avances !",
-      "rest5": "Concentre-toi sur la prochaine série."
+      "rest5": "Concentre-toi sur la prochaine série.",
+      "allDone": "Tout est fait, bravo ! Termine la séance quand tu veux."
     },
     "celebrations": {
       "session": {

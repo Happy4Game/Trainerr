@@ -73,6 +73,8 @@ export async function hideSessionNotification(): Promise<void> {
 
 /** Minimal typing of the Screen Wake Lock API (browser). */
 interface WakeLockSentinelLike {
+  /** True once the browser let go of it (page hidden): it must be asked again. */
+  readonly released: boolean;
   release(): Promise<void>;
 }
 let wakeLock: WakeLockSentinelLike | undefined;
@@ -94,7 +96,7 @@ export async function keepScreenOn(on: boolean): Promise<void> {
       }
     ).wakeLock;
     if (!api) return;
-    if (on && !wakeLock) wakeLock = await api.request('screen');
+    if (on && (!wakeLock || wakeLock.released)) wakeLock = await api.request('screen');
     if (!on && wakeLock) {
       await wakeLock.release();
       wakeLock = undefined;
