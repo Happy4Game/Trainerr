@@ -924,7 +924,7 @@
     },
     "gallery": {
       "title": "My photos",
-      "privacy": "Your photos stay in the app, on your phone: nothing is sent online. They are also in your backup, keep that file to yourself.",
+      "privacy": "Your photos stay in the app, on your phone: nothing is sent online, neither to Google Photos nor to the Google backup. They only leave in the backup file you export yourself: keep it to yourself.",
       "take": "Take a photo",
       "import": "Import",
       "tip": "To compare well: same light, same place, same pose, ideally in the morning before eating.",
@@ -949,13 +949,7 @@
       "delete": "Delete this photo",
       "deleteConfirm": "Yes, delete for good",
       "link": "My gallery ({count} photo) | My gallery ({count} photos)",
-      "linkEmpty": "Open my gallery",
-      "inPhone": "Also show my photos in the phone's Photos app",
-      "inPhoneHelp": "A copy of each photo goes to the “Trainerr” album of the gallery. Turned off, the copies are removed and your photos are only in Trainerr.",
-      "inPhoneOn": "Your photos are in the app and a copy is in the “Trainerr” album of your gallery. Trainerr sends nothing online, but a backup app (Google Photos…) may sync them.",
-      "copied": "{count} photo copied to the Trainerr album. | {count} photos copied to the Trainerr album.",
-      "removed": "The copies were removed from the gallery.",
-      "left": "{count} copy could not be removed (made before a reinstall): delete it in the Photos app. | {count} copies could not be removed (made before a reinstall): delete them in the Photos app."
+      "linkEmpty": "Open my gallery"
     },
     "camera": {
       "title": "Take a photo",
@@ -1307,7 +1301,8 @@
       "failureAndRest": "Gentler failure, rest shown first",
       "rirRest": "One tap, like with a coach",
       "autoFinish": "Session closed by itself",
-      "photoPoses": "Photos: guided poses and gallery"
+      "photoPoses": "Photos: guided poses and gallery",
+      "privacyDecember": "Privacy: your photos stay with you"
     },
     "items": {
       "mascotCheers": "A mascot comes to cheer you when you finish a session, beat a record, start your first set or pass the halfway mark, with confetti at the end of a session. It comes from behind the bottom bar, never over it.",
@@ -1437,7 +1432,10 @@
       "doubleTap": "A double tap on \"Set done\", \"Start\" or \"Finish\" no longer saves the set or the session twice.",
       "makeUpSession": "Planning: making up a missed session on another day no longer removes a later session of the week.",
       "crowdedBanner": "Crowded gym: the banner shows again, and its button really replaces the taken machine for the rest of the session.",
-      "zeroRepRecord": "A failed attempt at 0 reps no longer counts as a record."
+      "zeroRepRecord": "A failed attempt at 0 reps no longer counts as a record.",
+      "googleBackup": "On Android, you can back up your progress (sessions, loads, program) to your Google account, encrypted with your phone's screen lock. Only you can access it. Off until you say yes.",
+      "photosStay": "Your photos, weighings and measurements never go to the Google backup nor to Google Photos.",
+      "galleryCopiesRemoved": "The “Show my photos in the Photos app” option is gone: the copies already in the Trainerr album are removed."
     }
   },
   "data": {
@@ -2222,5 +2220,18 @@
       "restDay": "Rest day: your muscles are growing now.",
       "done": "Session done today, well done!"
     }
+  },
+  "googleBackup": {
+    "title": "Google backup",
+    "question": "Back up your progress to your Google account?",
+    "explain": "Your sessions, loads and program go to the Android backup of your Google account, encrypted with your phone's screen lock. Only you, signed in to your Google account, can access it: the Trainerr developer never has access. Your photos, weighings and measurements are never backed up.",
+    "when": "Android backs up about once a day, while the phone charges on Wi-Fi, if backup is on in the phone's settings and a screen lock is set.",
+    "yes": "Yes, back up",
+    "no": "No thanks",
+    "toggle": "Back up my progress to Google",
+    "found": "Your progress is back",
+    "foundHelp": "A Google backup of your progress from {date} is on this phone. Your photos are not in it: they never leave your old phone.",
+    "restore": "Restore my progress",
+    "fresh": "Start from scratch"
   }
 }

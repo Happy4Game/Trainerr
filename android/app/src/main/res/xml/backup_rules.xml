@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 11 and earlier: same rule as data_extraction_rules.xml. The progression file
+  only, and only when the backup is encrypted end-to-end on the phone.
+  https://developer.android.com/identity/data/autobackup
+-->
+<full-backup-content>
+    <include domain="file" path="backup/progression.json" requireFlags="clientSideEncryption" />
+</full-backup-content>

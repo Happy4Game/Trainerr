@@ -22,6 +22,11 @@ const USER_META_KEYS = ['settings'];
 
 export interface Backup {
   readonly app: 'trainerr';
+  /**
+   * 'progress': the progression only (the Google backup, see exportProgress).
+   * Restoring it keeps the body data already on the phone.
+   */
+  readonly scope?: 'progress';
   readonly schemaVersion: number;
   readonly exportedAt: string;
   readonly tables: Readonly<Record<string, readonly Record<string, SqlValue>[]>>;
@@ -47,6 +52,37 @@ export async function exportBackup(db: SqlDatabase, now = new Date()): Promise<B
   };
 }
 
+/** Never in the Google backup: body photos, weighings, measurements. */
+const BODY_TABLES: readonly string[] = ['body_measurement'];
+/** Settings that never leave the phone in the Google backup: health and the account. */
+const PRIVATE_SETTINGS = ['discomforts', 'account', 'serverUrl', 'photosInGallery'];
+
+/**
+ * The progression only, for the Google backup the user agreed to: sessions,
+ * sets, cardio, loads, planning and settings. No photo of any kind (body
+ * photos, plate photos), no weighing or measurement, no discomfort.
+ */
+export async function exportProgress(db: SqlDatabase, now = new Date()): Promise<Backup> {
+  const full = await exportBackup(db, now);
+  const tables = Object.fromEntries(
+    Object.entries(full.tables)
+      .filter(([table]) => !BODY_TABLES.includes(table))
+      .map(([table, rows]) => [
+        table,
+        table === 'gym_machine' ? rows.map((row) => ({ ...row, plate_photo: null })) : rows,
+      ]),
+  );
+  const settings = full.meta['settings'];
+  const meta: Record<string, string> = {};
+  if (settings) {
+    const parsed = Object.entries(JSON.parse(settings) as Record<string, unknown>);
+    meta['settings'] = JSON.stringify(
+      Object.fromEntries(parsed.filter(([key]) => !PRIVATE_SETTINGS.includes(key))),
+    );
+  }
+  return { ...full, scope: 'progress', tables, meta };
+}
+
 /** Removes every piece of user data (sessions, sets, body, settings) in one transaction. */
 export async function deleteAllUserData(db: SqlDatabase): Promise<void> {
   await db.executeScript(deleteStatements().join('\n'));
@@ -61,8 +97,17 @@ export async function importBackup(db: SqlDatabase, backup: Backup): Promise<voi
     throw new AppError('notABackup');
   }
   if (backup.schemaVersion > latestSchemaVersion) throw new AppError('backupTooNew');
-  const statements = deleteStatements();
+  if (typeof backup.tables !== 'object' || backup.tables === null) {
+    throw new AppError('invalidBackup');
+  }
+  if (backup.meta !== undefined && (typeof backup.meta !== 'object' || backup.meta === null)) {
+    throw new AppError('invalidBackup');
+  }
+  // The progression backup has no body data: what is on the phone stays.
+  const kept = backup.scope === 'progress' ? BODY_TABLES : [];
+  const statements = deleteStatements(kept);
   for (const table of USER_TABLES) {
+    if (kept.includes(table)) continue;
     for (const row of backup.tables[table] ?? []) {
       const columns = Object.keys(row);
       if (!columns.every((c) => /^\w+$/.test(c))) throw new AppError('invalidBackup');
@@ -71,17 +116,20 @@ export async function importBackup(db: SqlDatabase, backup: Backup): Promise<voi
       );
     }
   }
-  for (const [key, value] of Object.entries(backup.meta)) {
+  for (const [key, value] of Object.entries(backup.meta ?? {})) {
     if (!USER_META_KEYS.includes(key)) continue;
     statements.push(`INSERT INTO app_meta (key, value) VALUES (${q(key)}, ${q(value)});`);
   }
   await db.executeScript(statements.join('\n'));
 }
 
-function deleteStatements(): string[] {
+function deleteStatements(kept: readonly string[] = []): string[] {
   // Children first, because of the foreign keys.
   return [
-    ...[...USER_TABLES].reverse().map((table) => `DELETE FROM ${table};`),
+    ...[...USER_TABLES]
+      .reverse()
+      .filter((table) => !kept.includes(table))
+      .map((table) => `DELETE FROM ${table};`),
     `DELETE FROM app_meta WHERE key IN (${USER_META_KEYS.map(q).join(', ')});`,
   ];
 }

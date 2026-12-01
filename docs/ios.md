@@ -45,7 +45,7 @@ Sans Mac, des outils tiers (non fournis par Apple) savent signer le `.ipa` non s
 
 - **Pas de mise à jour intégrée** : elle télécharge un APK, ce qui n'existe pas sur iOS (`src/ui/updates.ts` ne l'active que sur Android).
 - **Notification de séance** (minuteur visible écran verrouillé, alerte de fin de repos) et **menu Partager natif** : codés en Java pour Android seulement. Sur iOS, le minuteur reste dans l'appli et l'export passe par le partage du navigateur intégré (`navigator.share`).
-- La base SQLite et les rappels passent par des plugins Capacitor qui gèrent aussi iOS.
+- La base SQLite et les rappels passent par des plugins Capacitor qui gèrent aussi iOS. La base est dans `Library/CapacitorDatabase` (`iosDatabaseLocation` de `capacitor.config.ts`) : l'appli Fichiers ne la voit pas, et le plugin l'exclut de la sauvegarde iCloud (il y déplace aussi une base déjà dans `Documents`).
 
 ## Commandes
 

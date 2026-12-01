@@ -18,6 +18,7 @@ import {
 } from '@ionic/vue';
 import { useI18n } from 'vue-i18n';
 import DataSection from '@/ui/DataSection.vue';
+import GoogleBackup from '@/ui/GoogleBackup.vue';
 import GymsSection from '@/ui/GymsSection.vue';
 import PlatesSection from '@/ui/PlatesSection.vue';
 import ProfileSection from '@/ui/ProfileSection.vue';
@@ -245,6 +246,7 @@ async function redoQuestionnaire(): Promise<void> {
         </ion-item>
 
         <UpdatesSection />
+        <GoogleBackup variant="setting" />
         <DataSection />
 
         <ion-list-header>{{ t('settings.content') }}</ion-list-header>
