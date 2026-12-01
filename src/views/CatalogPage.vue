@@ -261,19 +261,25 @@ function onFilter(value: unknown): void {
             <ion-item-divider v-if="sectionStart(index)" sticky>
               <ion-label>{{ t(`catalog.sections.${sectionStart(index)}`) }}</ion-label>
             </ion-item-divider>
-            <ion-item
-              :router-link="`/tabs/catalog/${encodeURIComponent(entry.exercise.id)}`"
-              detail
-            >
+            <!-- The link is the name, stretched over the row: the load and star
+                 buttons sit beside it, never inside it (a button in a link is
+                 announced wrong by screen readers). -->
+            <ion-item class="row" detail>
               <ion-thumbnail slot="start" class="thumbnail" aria-hidden="true">
                 <img v-if="thumbnail" :src="thumbnail" alt="" loading="lazy" />
               </ion-thumbnail>
               <ion-label class="ion-text-wrap">
-                <h2>{{ name }}</h2>
+                <h2>
+                  <router-link
+                    class="row-link"
+                    :to="`/tabs/catalog/${encodeURIComponent(entry.exercise.id)}`"
+                    >{{ name }}</router-link
+                  >
+                </h2>
                 <p>{{ subtitle(entry) }}</p>
                 <button
                   type="button"
-                  class="my-load"
+                  class="my-load tr-hit"
                   :class="{ empty: !loadOf(entry) }"
                   :aria-label="
                     loadOf(entry)
@@ -381,6 +387,23 @@ function onFilter(value: unknown): void {
   margin-block: 8px 0;
   color: var(--ion-color-medium);
   font-size: 0.9rem;
+}
+.row {
+  position: relative;
+}
+.row-link {
+  color: inherit;
+  text-decoration: none;
+}
+.row-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.row .my-load,
+.row .star {
+  position: relative;
+  z-index: 1;
 }
 .thumbnail {
   --size: 56px;

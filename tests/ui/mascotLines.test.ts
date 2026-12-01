@@ -24,6 +24,12 @@ describe('mascot lines', () => {
     expect(coachLine(base)).toEqual({ key: 'setsLeft', count: 2 });
     expect(coachLine({ ...base, setsLeftHere: 0 })).toEqual({ key: 'rest', variant: 4 });
   });
+
+  it('says everything is done on the last rest, never "next machine soon"', () => {
+    expect(
+      coachLine({ recordBeaten: false, setsLeftHere: 0, machinesLeft: 0, setsDone: 14 }),
+    ).toEqual({ key: 'allDone' });
+  });
 });
 
 describe('celebrations', () => {

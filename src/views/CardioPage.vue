@@ -22,6 +22,7 @@ import {
 import CardioEntryModal from '@/ui/cardio/CardioEntryModal.vue';
 import { useCardioText } from '@/ui/cardio/useCardioText';
 import MuscleMap from '@/ui/muscleMap/MuscleMap.vue';
+import { oneAtATime } from '@/ui/oneAtATime';
 import { useCardio } from '@/ui/session/useCardio';
 
 /** A cardio machine: the muscles it works, the advice, and my results on it. */
@@ -54,15 +55,17 @@ function openNew(): void {
   editing.value = undefined;
   open.value = true;
 }
-async function save(entry: CardioEntry): Promise<void> {
+// A double tap on "Save" stores the entry once.
+const once = oneAtATime();
+const save = once(async (entry: CardioEntry) => {
   if (editing.value) await cardio.update(editing.value.id, entry);
   else await cardio.add(entry);
   open.value = false;
-}
-async function remove(): Promise<void> {
+});
+const remove = once(async () => {
   if (editing.value) await cardio.remove(editing.value.id);
   open.value = false;
-}
+});
 </script>
 
 <template>
@@ -113,7 +116,7 @@ async function remove(): Promise<void> {
             <button
               type="button"
               class="entry"
-              :aria-label="t('cardio.page.editNamed', { date: shortDate(entry.date) })"
+              :aria-label="`${t('cardio.page.editNamed', { date: shortDate(entry.date) })}, ${text.detail(entry)}`"
               @click="((editing = entry), (open = true))"
             >
               <strong>{{ shortDate(entry.date) }}</strong>

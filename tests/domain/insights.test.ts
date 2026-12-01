@@ -182,6 +182,20 @@ describe('recent records', () => {
     expect((records[0]?.date ?? '') >= (records.at(-1)?.date ?? '')).toBe(true);
     expect(recentRecords(octoberSessions, '2027-01-27')).toEqual([]);
   });
+
+  it('shows the set of the record day, not an older heaviest set', () => {
+    const records = recentRecords(
+      [
+        session('2026-10-01', [set('bench-press', 100, 1)]),
+        // More reps on less: a 1RM record on the 20th, the heaviest stays the 1st.
+        session('2026-10-20', [set('bench-press', 80, 10)]),
+      ],
+      '2026-10-27',
+    );
+    expect(records).toEqual([
+      expect.objectContaining({ date: '2026-10-20', loadKg: 80, reps: 10 }),
+    ]);
+  });
 });
 
 describe('body weight trend', () => {

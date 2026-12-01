@@ -100,7 +100,8 @@ const steps = computed(() => {
 const round = (value: number, step: number) => Math.round(value / step) * step;
 function setLoad(kg: number): void {
   load.value = kg;
-  loadText.value = n(round(toDisplay(kg), 0.01));
+  // No thousands separator: "1,080 lb" would read back as 1.08.
+  loadText.value = n(round(toDisplay(kg), 0.01), { useGrouping: false });
 }
 function setReps(value: number): void {
   reps.value = value;

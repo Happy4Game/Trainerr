@@ -9,7 +9,7 @@ import {
   IonInput,
 } from '@ionic/vue';
 import { Camera, Columns2 } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { weighingsToAdd } from '@/domain/healthWeights';
 import { bodyWeightTrend } from '@/domain/insights';
@@ -38,6 +38,10 @@ const measurements = body.measurements;
 const weight = ref('');
 /** Today by default; an earlier day to log a weighing done elsewhere. */
 const date = ref(todayIso());
+// Left open past midnight: a date never changed by hand moves to the new day.
+watch(todayIso, (now, before) => {
+  if (date.value === before) date.value = now;
+});
 const arm = ref('');
 const waist = ref('');
 
@@ -149,7 +153,14 @@ async function onPhoto(photo: string, pose: PhotoPose): Promise<void> {
   celebrate('photo');
 }
 
+/** A measurement is deleted on a second tap: one slip of the finger loses nothing. */
+const confirming = ref<string>();
 async function remove(id: string): Promise<void> {
+  if (confirming.value !== id) {
+    confirming.value = id;
+    return;
+  }
+  confirming.value = undefined;
   const removed = await body.remove(id);
   if (removed?.weightKg !== undefined) await session.reloadWeighings();
 }
@@ -270,18 +281,17 @@ async function remove(id: string): Promise<void> {
         }}
       </ion-button>
       <div v-if="recent.length > 0" class="recent" role="list" :aria-label="t('body.photo.recent')">
-        <button
-          v-for="p in recent"
-          :key="p.id"
-          type="button"
-          role="listitem"
-          class="photo-button"
-          :aria-label="t('body.gallery.openNamed', { date: shortDate(p.date) })"
-          @click="opened = p.id"
-        >
-          <img :src="p.photo" alt="" />
-          <span>{{ shortDate(p.date) }}</span>
-        </button>
+        <div v-for="p in recent" :key="p.id" role="listitem">
+          <button
+            type="button"
+            class="photo-button"
+            :aria-label="t('body.gallery.openNamed', { date: shortDate(p.date) })"
+            @click="opened = p.id"
+          >
+            <img :src="p.photo" alt="" />
+            <span>{{ shortDate(p.date) }}</span>
+          </button>
+        </div>
       </div>
       <template v-if="comparison">
         <h3 class="compare-title">{{ t('body.gallery.compareTitle') }}</h3>
@@ -342,11 +352,11 @@ async function remove(id: string): Promise<void> {
       <ion-button
         fill="clear"
         size="small"
-        color="medium"
-        :aria-label="t('body.delete')"
+        :color="confirming === m.id ? 'danger' : 'medium'"
+        :aria-label="confirming === m.id ? undefined : t('body.delete')"
         @click="remove(m.id)"
       >
-        ✕
+        {{ confirming === m.id ? t('body.deleteConfirm') : '✕' }}
       </ion-button>
     </li>
   </ul>

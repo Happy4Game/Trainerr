@@ -25,8 +25,12 @@ const shown = ref<IsoDate>(props.today);
 const byDay = computed(() => sessionsByDay(props.sessions));
 /** The month in whole weeks, Monday first; the week as a list of days. */
 const weeks = computed(() => monthGrid(shown.value));
+/** One letter on screen ("M" is both Tuesday and Wednesday in French), the full name read aloud. */
 const dayNames = computed(() =>
-  weekDays('2026-11-02').map((d) => format(d, { weekday: 'narrow' })),
+  weekDays('2026-11-02').map((d) => ({
+    letter: format(d, { weekday: 'narrow' }),
+    name: format(d, { weekday: 'long' }),
+  })),
 );
 const week = computed(() => weekDays(shown.value));
 
@@ -123,7 +127,10 @@ const setsOf = (s: SessionLog) => s.sets.filter((set) => !set.warmup).length;
     <table v-if="view === 'month'" class="month" :aria-label="title">
       <thead>
         <tr>
-          <th v-for="(name, i) in dayNames" :key="i" scope="col">{{ name }}</th>
+          <th v-for="(day, i) in dayNames" :key="i" scope="col">
+            <span aria-hidden="true">{{ day.letter }}</span>
+            <span class="visually-hidden">{{ day.name }}</span>
+          </th>
         </tr>
       </thead>
       <tbody>

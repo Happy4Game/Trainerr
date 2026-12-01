@@ -58,7 +58,8 @@ const { settings } = useSettings();
 // Real loads: an assisted pull-up counts as body weight − help.
 const sessions = session.realHistory;
 const { load, symbol, toDisplay } = useUnits();
-const today = todayIso();
+// Follows midnight: statistics left open overnight move to the new day.
+const today = computed(() => todayIso());
 
 const nameOf = (id: string) => {
   const e = session.entryOf(id)?.exercise;
@@ -74,7 +75,7 @@ const signed = (kg: number) => (kg > 0 ? `+${load(kg)}` : kg < 0 ? `−${load(-k
 // ---- Am I progressing? ----
 // The most worked exercises first: the chip selected by default is visible.
 const trends = computed(() =>
-  [...allTrends(sessions.value, today)].sort((a, b) => b.sessions - a.sessions),
+  [...allTrends(sessions.value, today.value)].sort((a, b) => b.sessions - a.sessions),
 );
 const selected = ref<string>();
 watch(
@@ -122,7 +123,7 @@ const exercisesById = computed(() => {
   }
   return map;
 });
-const volume = computed(() => weeklyVolume(sessions.value, exercisesById.value, today));
+const volume = computed(() => weeklyVolume(sessions.value, exercisesById.value, today.value));
 const muscleRows = computed(() =>
   MUSCLES.map((m) => ({ muscle: m, sets: volume.value.perMuscle[m] ?? 0 }))
     .filter((row) => row.sets > 0 || volume.value.lagging.includes(row.muscle))
@@ -136,16 +137,18 @@ const muscleList = (muscles: readonly string[]) =>
   );
 
 // ---- Is my training balanced? ----
-const balance = computed(() => trainingBalance(sessions.value, exercisesById.value, today));
+const balance = computed(() => trainingBalance(sessions.value, exercisesById.value, today.value));
 const pushShare = computed(() => {
   const { push, pull } = balance.value.sets;
   return push + pull > 0 ? push / (push + pull) : 0.5;
 });
 
 // ---- Am I regular? ----
-const reg = computed(() => regularity(sessions.value, today));
+const reg = computed(() => regularity(sessions.value, today.value));
 const pace = computed(() =>
-  settings.value ? weeksOnPace(sessions.value, settings.value.sessionsPerWeek, today) : undefined,
+  settings.value
+    ? weeksOnPace(sessions.value, settings.value.sessionsPerWeek, today.value)
+    : undefined,
 );
 const weekDays = computed(() =>
   (reg.value.calendar[0] ?? []).map((d) =>
@@ -157,7 +160,7 @@ const weekDays = computed(() =>
 const trainedDays = computed(() => reg.value.calendar.flat().filter((d) => d.trained).length);
 
 // ---- What did I beat lately? ----
-const recent = computed(() => recentRecords(sessions.value, today));
+const recent = computed(() => recentRecords(sessions.value, today.value));
 const allRecords = computed(() =>
   [...personalRecords(sessions.value).entries()].sort((a, b) =>
     nameOf(a[0]).localeCompare(nameOf(b[0]), locale.value),
@@ -165,7 +168,7 @@ const allRecords = computed(() =>
 );
 
 // ---- Is my body weight moving? ----
-const body = computed(() => bodyWeightTrend(session.weighings.value, today));
+const body = computed(() => bodyWeightTrend(session.weighings.value, today.value));
 
 // ---- Am I doing more than before? ----
 const workload = computed(() => weeklyWorkload(sessions.value).slice(-8));
@@ -214,7 +217,7 @@ const headlines = computed(() => {
 // Shareable recap of the current month, loads hidden unless asked.
 const showLoads = ref(false);
 async function shareRecap(): Promise<void> {
-  const month = today.slice(0, 7);
+  const month = today.value.slice(0, 7);
   const summary = monthSummary(sessions.value, month);
   const monthName = new Intl.DateTimeFormat(locale.value, {
     month: 'long',

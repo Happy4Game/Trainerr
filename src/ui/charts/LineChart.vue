@@ -31,7 +31,7 @@ const path = computed(() => scaled.value.map((p, i) => `${i ? 'L' : 'M'}${p.x},$
   <figure class="chart">
     <svg :viewBox="`0 0 ${W} ${H}`" role="img" :aria-label="description">
       <path :d="path" class="line" />
-      <g v-for="p in scaled" :key="p.label">
+      <g v-for="(p, i) in scaled" :key="i">
         <circle :cx="p.x" :cy="p.y" r="4" class="dot" />
         <text :x="p.x" :y="p.y - 8" text-anchor="middle" class="value">
           {{ Math.round(p.value) }}

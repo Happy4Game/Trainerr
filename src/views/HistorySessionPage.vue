@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NoteField from '@/ui/NoteField.vue';
 import { useRirText } from '@/ui/session/useRirText';
 import { useTemplateName } from '@/ui/useTemplateName';
 import {
@@ -15,7 +16,6 @@ import {
   IonPage,
   IonSelect,
   IonSelectOption,
-  IonTextarea,
   IonToggle,
   IonTitle,
   IonToolbar,
@@ -369,19 +369,12 @@ async function remove() {
           @close="movingFrom = undefined"
         />
 
-        <ion-textarea
+        <NoteField
           class="ion-margin-top"
           fill="outline"
+          :value="past.note"
           :label="t('session.note')"
-          label-placement="stacked"
-          :value="past.note ?? ''"
-          auto-grow
-          :debounce="500"
-          @ion-input="
-            session.editHistory((db) =>
-              setSessionNote(db, past!.id, String($event.detail.value ?? '')),
-            )
-          "
+          @save="(note) => session.editHistory((db) => setSessionNote(db, past!.id, note))"
         />
 
         <ion-button

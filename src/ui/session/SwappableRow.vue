@@ -134,7 +134,7 @@ async function swap(toId: string): Promise<void> {
   font-size: 0.85rem;
 }
 .swap-choice {
-  min-height: 44px;
+  min-height: var(--tr-touch);
   padding: 6px 12px;
   border: 0;
   border-radius: var(--tr-radius-pill);

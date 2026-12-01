@@ -15,7 +15,7 @@ import {
 } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { illustrationFor } from '@/data/catalog/exerciseImages';
 import { recordsBySession, sessionWorkload } from '@/domain/stats';
 import AddPastSession from '@/ui/AddPastSession.vue';
@@ -38,12 +38,18 @@ const view = ref<View>('sessions');
 const { swap, settle } = useSwapDirection(view, VIEWS);
 
 const route = useRoute();
+const router = useRouter();
 const body = useBodyMeasurements();
-/** "?view=body": the former Body tab, and the way back from the photos. */
+/**
+ * "?view=body": the former Body tab, the weigh-in reminder and the way back
+ * from the photos. Read once, then taken off the address: coming back to the
+ * tab later shows the view the user left.
+ */
 function viewFromRoute(): void {
   const asked = route.query.view;
-  if (typeof asked === 'string' && (VIEWS as readonly string[]).includes(asked))
-    view.value = asked as View;
+  if (typeof asked !== 'string') return;
+  if ((VIEWS as readonly string[]).includes(asked)) view.value = asked as View;
+  void router.replace({ query: { ...route.query, view: undefined } });
 }
 // Ionic keeps the page alive between tabs: read the body again in case of a
 // CSV import or a restored backup in the meantime.

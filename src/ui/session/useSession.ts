@@ -75,12 +75,13 @@ import {
 } from '@/domain/supersets';
 import { rotationFor, type SessionTemplate } from '@/domain/trainingModels';
 import type { Exercise, SessionLog, SetLog } from '@/domain/types';
-import { warmupRamp } from '@/domain/warmup';
+import { rampPosition, warmupRamp } from '@/domain/warmup';
 import { myLoad, type MyLoad } from '@/domain/myLoad';
 import { cycleWeek, setsForWeek } from '@/domain/cycles';
 import { earnedBadges, newRecords, type BadgeCode, type NewRecord } from '@/domain/achievements';
 import {
   beatsRecord,
+  countsForRecords,
   neglectedMuscles,
   personalRecords,
   weeksOnPace,
@@ -256,14 +257,23 @@ const realHistory = computed(() =>
 const records = computed(() => personalRecords(realHistory.value));
 
 /** Record to beat on an exercise: the best of past sessions and of today. */
+/**
+ * The record to beat: the past one, raised by every set of today's session.
+ * Read from the sets themselves, so that a superset (A, B, A…) never hails a
+ * lighter set of A as a new record once B was logged in between.
+ */
 function recordFor(exerciseId: string): PersonalRecord | undefined {
   const past = records.value.get(exerciseId);
-  const today = recordBeaten.value;
-  if (!past || today?.exerciseId !== exerciseId) return past;
-  return {
-    ...past,
-    bestLoad: { loadKg: today.loadKg, reps: today.reps, date: past.bestLoad.date },
-  };
+  if (!past) return past;
+  let best = past.bestLoad;
+  for (const set of active.value?.sets ?? []) {
+    if (set.exerciseId !== exerciseId || !countsForRecords(set)) continue;
+    const loadKg = realLoadFor(exerciseId, set.loadKg);
+    if (loadKg > best.loadKg || (loadKg === best.loadKg && set.reps > best.reps)) {
+      best = { loadKg, reps: set.reps, date: best.date };
+    }
+  }
+  return best === past.bestLoad ? past : { ...past, bestLoad: best };
 }
 
 /** Last session of the rotation done (custom sessions are left out). */
@@ -508,7 +518,9 @@ const warmup = computed(() => {
   if (!entry || !proposal || entry.exercise.assisted || proposal.reason === 'testSet') {
     return undefined;
   }
-  const done = setsInSession(s.exerciseId).filter((set) => set.warmup).length;
+  const done = setsInSession(s.exerciseId)
+    .filter((set) => set.warmup)
+    .map((set) => set.loadKg);
   const ramp = warmupRamp({
     exercise: entry.exercise,
     workLoadKg: proposal.loadKg,
@@ -517,7 +529,7 @@ const warmup = computed(() => {
     isFirst: active.value.sets.every((set) => set.exerciseId === s.exerciseId && set.warmup),
   });
   // Sets done and sets passed both move along the ramp.
-  const reached = done + skipped;
+  const reached = rampPosition(ramp, done, skipped);
   const next = ramp[reached];
   return next ? { ...next, index: reached + 1, total: ramp.length } : undefined;
 });
@@ -617,8 +629,13 @@ const homePreview = computed<Exercise[]>(() => {
 });
 
 /** Where we are in the training block (4 normal weeks, then a lighter one). */
+// During a session, the week of the session's day: past midnight, the light-week
+// note still matches the sets planned at the start.
 const cycle = computed(() =>
-  cycleWeek(settings.value?.programStart ?? history.value[0]?.date ?? today(), today()),
+  cycleWeek(
+    settings.value?.programStart ?? history.value[0]?.date ?? today(),
+    active.value?.date ?? today(),
+  ),
 );
 
 /** The exercises as they would be done in supersets, with the user's spared zone. */
@@ -774,7 +791,9 @@ async function logSet(set: SetLog): Promise<void> {
   // A warm-up set rests like a work set, but it is not one of the planned sets:
   // it neither moves the load, the records nor the count of sets done.
   if (set.warmup) {
-    startRest(set.exerciseId);
+    // Short: a warm-up set is light. A full rest after each of a heavy ramp
+    // (3 min × 3) would also hold a superset partner for nine minutes.
+    startRest(set.exerciseId, Math.min(WARMUP_REST_SECONDS, usualRest(set.exerciseId)));
     return;
   }
   recordBeaten.value = beaten
@@ -810,11 +829,14 @@ async function logSet(set: SetLog): Promise<void> {
   else restStartedAt.value = restEndsAt.value = undefined;
 }
 
-/** Starts the usual rest of this exercise, from now. */
-function startRest(exerciseId: string): void {
+/** Rest after a warm-up set. */
+const WARMUP_REST_SECONDS = 60;
+
+/** Starts the rest of this exercise (its usual one unless told), from now. */
+function startRest(exerciseId: string, seconds = usualRest(exerciseId)): void {
   const now = Date.now();
   restStartedAt.value = now;
-  restEndsAt.value = now + usualRest(exerciseId) * 1000;
+  restEndsAt.value = now + seconds * 1000;
 }
 
 /** Rest of an exercise in the session: set on its plan line, or by kind of exercise. */
@@ -1308,17 +1330,13 @@ async function finish(options: { auto?: boolean; endedAt?: number } = {}): Promi
     const backToLevel: string[] = [];
     if (settings.value?.comeback) {
       for (const reference of references.value) {
-        const best = Math.max(
-          0,
-          ...finished.sets
-            .filter(
-              (s) => s.exerciseId === reference.exerciseId && !s.warmup && s.completeReps !== false,
-            )
-            .map((s) => s.loadKg),
-        );
-        if (best >= reference.loadKg) {
+        // Compared in real load: on a help machine, less help is the progress.
+        const best = bestRealSet(reference.exerciseId, finished.sets);
+        // No usual load noted (0 kg): nothing to get back to.
+        if (!best || reference.loadKg <= 0) continue;
+        if (best.real >= realLoadFor(reference.exerciseId, reference.loadKg)) {
           backToLevel.push(reference.exerciseId);
-          await setReference(db, { ...reference, loadKg: best, date: finished.date });
+          await setReference(db, { ...reference, loadKg: best.loadKg, date: finished.date });
         }
       }
       references.value = await listReferences(db);
@@ -1393,15 +1411,25 @@ function myLoadFor(exerciseId: string): MyLoad | undefined {
   });
 }
 
-/** Heaviest complete work set since the comeback started, for the "back to level" gauge. */
+/** The complete work set of an exercise with the most real load (least help on a help machine). */
+function bestRealSet(
+  exerciseId: string,
+  sets: readonly SetLog[],
+): { loadKg: number; real: number } | undefined {
+  let best: { loadKg: number; real: number } | undefined;
+  for (const set of sets) {
+    if (set.exerciseId !== exerciseId || set.warmup || set.completeReps === false) continue;
+    const real = realLoadFor(exerciseId, set.loadKg);
+    if (!best || real > best.real) best = { loadKg: set.loadKg, real };
+  }
+  return best;
+}
+
+/** Best complete work set since the comeback started (as logged), for the "back to level" gauge. */
 function bestSinceComeback(exerciseId: string): number | undefined {
   const since = settings.value?.comeback?.startedOn ?? '';
-  const loads = history.value
-    .filter((s) => s.date >= since)
-    .flatMap((s) => s.sets)
-    .filter((set) => set.exerciseId === exerciseId && !set.warmup && set.completeReps !== false)
-    .map((set) => set.loadKg);
-  return loads.length > 0 ? Math.max(...loads) : undefined;
+  const sets = history.value.filter((s) => s.date >= since).flatMap((s) => s.sets);
+  return bestRealSet(exerciseId, sets)?.loadKg;
 }
 
 /** Weight typed in the profile: a weighing of today, shown in the Body tab too. */

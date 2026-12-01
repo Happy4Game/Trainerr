@@ -61,6 +61,26 @@ export const EVE_TIME = '20:00';
 export const NUDGE_EXTRA_DAYS = 3;
 export const NUDGE_TIME = '18:00';
 export const MAX_IGNORED_NUDGES = 5;
+
+/** Days between two nudges: the usual gap between sessions, plus a margin. */
+const nudgeSpacing = (sessionsPerWeek: number) =>
+  Math.ceil(7 / Math.max(1, sessionsPerWeek)) + NUDGE_EXTRA_DAYS;
+
+/**
+ * Nudges already due since the last session, none followed by a session: one
+ * every spacing. After MAX_IGNORED_NUDGES, the nudges stop until the next session.
+ */
+export function ignoredNudges(
+  lastSessionDate: IsoDate | undefined,
+  today: IsoDate,
+  sessionsPerWeek: number,
+): number {
+  if (!lastSessionDate) return 0;
+  return Math.max(
+    0,
+    Math.floor(daysBetween(lastSessionDate, today) / nudgeSpacing(sessionsPerWeek)),
+  );
+}
 /** The week ahead, on Monday morning. */
 export const WEEK_PLAN_WEEKDAY = 1;
 export const WEEK_PLAN_TIME = '08:30';
@@ -195,8 +215,7 @@ export function planNotifications(input: NotificationInput): {
     !input.recentDiscomfort &&
     !suggestFewerNudges
   ) {
-    const pace = Math.ceil(7 / Math.max(1, input.sessionsPerWeek));
-    const due = addDays(input.lastSessionDate, pace + NUDGE_EXTRA_DAYS);
+    const due = addDays(input.lastSessionDate, nudgeSpacing(input.sessionsPerWeek));
     // A session planned before then is reminded already: no nudge on top.
     const planned = upcoming.some((s) => s.date <= (due < today ? today : due));
     const date = planned ? undefined : firstAllowed(due, NUDGE_TIME);

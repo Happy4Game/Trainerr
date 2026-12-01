@@ -1,0 +1,2 @@
+/* Texte du système quand Trainerr demande la caméra (clé NSCameraUsageDescription de Info.plist). */
+"NSCameraUsageDescription" = "Trainerr utilise la caméra pour vos photos du corps. Elles restent sur votre téléphone.";

@@ -136,7 +136,7 @@ async function toggle(on: boolean): Promise<void> {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 40px;
+  min-height: var(--tr-touch);
   padding: 4px 12px;
   border: 1px solid var(--ion-color-primary);
   border-radius: var(--tr-radius-pill);

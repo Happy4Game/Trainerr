@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { startingProposal } from '@/domain/progression';
 import { parseVoiceSet } from '@/domain/voiceInput';
-import { warmupRamp } from '@/domain/warmup';
+import { rampPosition, warmupRamp } from '@/domain/warmup';
 import { dumbbellSteps, ex, stackSteps } from '../fixtures/exercises';
 
 describe('warm-up sets', () => {
@@ -150,5 +150,25 @@ describe('voice input', () => {
   it('returns only what it understood', () => {
     expect(parseVoiceSet('12 reps')).toEqual({ reps: 12 });
     expect(parseVoiceSet('bonjour')).toEqual({});
+  });
+});
+
+describe('place in the warm-up ramp', () => {
+  const ramp = [
+    { loadKg: 40, reps: 8 },
+    { loadKg: 60, reps: 5 },
+    { loadKg: 80, reps: 3 },
+  ];
+
+  it('moves one step per ramp set done or passed', () => {
+    expect(rampPosition(ramp, [], 0)).toBe(0);
+    expect(rampPosition(ramp, [40], 0)).toBe(1);
+    expect(rampPosition(ramp, [40], 1)).toBe(2);
+  });
+
+  it("a warm-up set of the user's own at another load neither moves nor skips the ramp", () => {
+    expect(rampPosition(ramp, [100], 0)).toBe(0);
+    expect(rampPosition(ramp, [100, 40], 0)).toBe(1);
+    expect(rampPosition(ramp, [40, 40], 0)).toBe(1);
   });
 });

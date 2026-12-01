@@ -262,7 +262,7 @@ th small {
 }
 td button {
   width: 100%;
-  min-height: 44px;
+  min-height: var(--tr-touch);
   border: 1px solid var(--ion-color-medium);
   border-radius: 8px;
   background: transparent;
@@ -293,7 +293,7 @@ td button.on {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 44px;
+  min-height: var(--tr-touch);
   border-bottom: 1px solid var(--ion-color-light);
 }
 .custom li strong::first-letter {
@@ -327,7 +327,7 @@ td button.on {
 }
 .form select,
 .form input {
-  min-height: 44px;
+  min-height: var(--tr-touch);
   padding: 0 10px;
   border: 1px solid var(--ion-color-medium);
   border-radius: 8px;
@@ -349,7 +349,7 @@ td button.on {
 }
 .actions button,
 .add {
-  min-height: 44px;
+  min-height: var(--tr-touch);
   padding: 0 16px;
   border-radius: 999px;
   font: inherit;

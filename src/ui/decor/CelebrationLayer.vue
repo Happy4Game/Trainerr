@@ -20,9 +20,20 @@ import type { MascotEntrance } from './mascotLines';
  */
 const { t } = useI18n();
 const { settings } = useSettings();
-const shown = computed(() =>
-  celebration.value && decorationsOn(settings.value) ? celebration.value : undefined,
-);
+/** Bumped when the phone's "remove animations" setting changes: followed at once. */
+const motionSetting = ref(0);
+const reduceQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+const onMotionSetting = () => motionSetting.value++;
+reduceQuery?.addEventListener?.('change', onMotionSetting);
+onBeforeUnmount(() => reduceQuery?.removeEventListener?.('change', onMotionSetting));
+
+const on = computed(() => motionSetting.value >= 0 && decorationsOn(settings.value));
+const shown = computed(() => (celebration.value && on.value ? celebration.value : undefined));
+// Decorations off: a celebration asked meanwhile is dropped, never shown later
+// when they are turned back on.
+watch([celebration, on], ([now, visible]) => {
+  if (now && !visible) celebrationOver(now.id);
+});
 
 /** Length of each entrance, in ms. */
 const LENGTH: Readonly<Record<MascotEntrance, number>> = {

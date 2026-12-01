@@ -279,7 +279,7 @@ const streak = computed(() =>
           </ion-button>
         </section>
         <MascotTip
-          :day="doneToday ? 'done' : !active && !today?.session ? 'restDay' : 'training'"
+          :day="active ? 'training' : doneToday ? 'done' : !today?.session ? 'restDay' : 'training'"
         />
 
         <ion-card v-if="settings">

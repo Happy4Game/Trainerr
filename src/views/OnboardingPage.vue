@@ -195,7 +195,10 @@ async function skip(): Promise<void> {
           {{ t('onboarding.skip') }}
         </ion-button>
       </ion-toolbar>
-      <ion-progress-bar :value="(step + 1) / STEPS" />
+      <ion-progress-bar
+        :value="(step + 1) / STEPS"
+        :aria-label="t('onboarding.progress', { step: step + 1, total: STEPS })"
+      />
     </ion-header>
 
     <ion-content class="ion-padding">
