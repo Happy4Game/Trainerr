@@ -205,6 +205,26 @@ export const migrations: readonly Migration[] = [
       ALTER TABLE set_log ADD COLUMN done_at INTEGER;
     `,
   },
+  {
+    version: 10,
+    description: 'Biceps poses of a body photo: the pose check of version 7 refused them',
+    // SQLite cannot change a CHECK in place: the table is rebuilt with the same columns.
+    sql: `
+      CREATE TABLE body_measurement_v10 (
+        id TEXT PRIMARY KEY,
+        date TEXT NOT NULL,
+        weight_kg REAL,
+        measurements TEXT NOT NULL DEFAULT '{}',
+        photo_path TEXT,
+        photo_pose TEXT
+          CHECK (photo_pose IN ('front', 'side', 'back', 'frontBiceps', 'backBiceps'))
+      );
+      INSERT INTO body_measurement_v10 (id, date, weight_kg, measurements, photo_path, photo_pose)
+        SELECT id, date, weight_kg, measurements, photo_path, photo_pose FROM body_measurement;
+      DROP TABLE body_measurement;
+      ALTER TABLE body_measurement_v10 RENAME TO body_measurement;
+    `,
+  },
 ];
 
 export const latestSchemaVersion = migrations.at(-1)?.version ?? 0;

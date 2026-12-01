@@ -11,6 +11,7 @@ import {
   setMachineSetup,
 } from '@/data/repositories/gymRepository';
 import { addMeasurement, listMeasurements, updatePhoto } from '@/data/repositories/bodyRepository';
+import { PHOTO_POSES } from '@/domain/photos';
 import { migrate } from '@/data/sqlite/migrate';
 import { SqlJsDatabase } from '../support/sqlJsDatabase';
 
@@ -192,5 +193,17 @@ describe('body photos', () => {
     expect((await listMeasurements(db))[0]).toMatchObject({ pose: 'back', date: '2026-09-01' });
     await updatePhoto(db, saved.id, { date: '2026-09-01' });
     expect((await listMeasurements(db))[0]?.pose).toBeUndefined();
+  });
+
+  it.each(PHOTO_POSES)('saves and corrects a photo in the %s pose', async (pose) => {
+    const saved = await addMeasurement(db, {
+      date: '2026-11-20',
+      measurements: {},
+      photo: 'data:image/jpeg;base64,AA',
+      pose,
+    });
+    expect((await listMeasurements(db)).at(-1)?.pose).toBe(pose);
+    await updatePhoto(db, saved.id, { date: '2026-11-21', pose });
+    expect((await listMeasurements(db)).at(-1)).toMatchObject({ pose, date: '2026-11-21' });
   });
 });

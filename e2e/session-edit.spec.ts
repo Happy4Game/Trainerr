@@ -164,3 +164,40 @@ test('a taken machine can be moved in the list like the others', async ({ page }
     page.getByRole('button', { name: 'Faire plus tôt : Développé épaules machine' }),
   ).toBeEnabled();
 });
+
+test('crowded gym: the banner replaces the taken machine for the rest of the session', async ({
+  page,
+}) => {
+  await skipOnboarding(page);
+  await expect(page.getByRole('status')).toHaveText(/\d+ exercices/, { timeout: 20_000 });
+  await star(page, 'shoulder press', 'Développé épaules machine');
+  await star(page, 'pec deck', 'Écarté à la machine');
+  await star(page, 'pushdown', 'Extension triceps à la poulie');
+  await star(page, 'dumbbell shoulder press', 'Développé épaules haltères');
+
+  await page.getByRole('tab', { name: 'Séance' }).click();
+  await page.getByRole('button', { name: 'Commencer la séance' }).click();
+  await expect(page.getByRole('region', { name: 'Développé épaules haltères' })).toBeVisible();
+
+  // Two machines taken one after the other: the gym is crowded.
+  await page.getByRole('button', { name: 'Machine occupée' }).click();
+  await page
+    .locator('ion-card.replace')
+    .getByRole('button', { name: 'Faire Écarté à la machine en attendant' })
+    .click();
+  await expect(page.getByRole('region', { name: 'Écarté à la machine' })).toBeVisible();
+  await page.getByRole('button', { name: 'Machine occupée' }).click();
+  await page
+    .locator('ion-card.replace')
+    .getByRole('button', { name: 'Faire Extension triceps à la poulie en attendant' })
+    .click();
+  const banner = page.getByRole('note').filter({ hasText: 'Salle bondée' });
+  await expect(banner).toBeVisible();
+
+  // The dumbbells take the place of the taken machine for the rest of the session.
+  await banner.getByRole('button', { name: /^Développé épaules machine →/ }).click();
+  await page.getByRole('button', { name: 'Voir le programme de la séance' }).click();
+  const rows = page.locator('ion-modal li');
+  await expect(rows.filter({ hasText: 'Développé épaules haltères' })).toHaveCount(1);
+  await expect(rows.filter({ hasText: 'Développé épaules machine' })).toHaveCount(0);
+});

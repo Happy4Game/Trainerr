@@ -468,6 +468,26 @@ async function logWarmup(): Promise<void> {
             </button>
           </p>
         </template>
+        <!-- Before the modals: Ionic moves their nodes out of the page, so Vue
+             could not insert a block placed after them (insertBefore fails). -->
+        <div v-if="crowded" class="banner" role="note">
+          <p>{{ t('session.crowded') }}</p>
+          <ion-button
+            v-for="swap in fallback"
+            :key="swap.with.id"
+            size="small"
+            fill="outline"
+            color="dark"
+            @click="session.replaceExercise(swap.replaces.id, swap.with.id)"
+          >
+            {{
+              t('session.replace', {
+                from: exerciseName(swap.replaces),
+                to: exerciseName(swap.with),
+              })
+            }}
+          </ion-button>
+        </div>
         <ExercisePicker
           :open="wrongMachine !== undefined"
           :title="
@@ -483,25 +503,6 @@ async function logWarmup(): Promise<void> {
           :name="editing ? nameOf(editing.exerciseId) : ''"
           @close="editing = undefined"
         />
-
-        <div v-if="crowded" class="banner" role="note">
-          <p>{{ t('session.crowded') }}</p>
-          <ion-button
-            v-for="swap in fallback"
-            :key="swap.with.id"
-            size="small"
-            fill="outline"
-            color="dark"
-            @click="session.chooseAlternative({ kind: 'substitute', exercise: swap.with })"
-          >
-            {{
-              t('session.replace', {
-                from: exerciseName(swap.replaces),
-                to: exerciseName(swap.with),
-              })
-            }}
-          </ion-button>
-        </div>
 
         <ion-modal
           :is-open="switching !== undefined"

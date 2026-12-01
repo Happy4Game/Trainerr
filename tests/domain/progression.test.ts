@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_REP_RANGES,
   REST_SECONDS,
+  capForTiredDay,
   firstTimeProposal,
   nextSessionProposal,
   nextSetProposal,
@@ -308,5 +309,32 @@ describe('own rep range', () => {
     expect(validRepRange({ min: 0, max: 12 })).toBe(false);
     expect(validRepRange({ min: 20, max: 31 })).toBe(false);
     expect(validRepRange({ min: 8.5, max: 12 })).toBe(false);
+  });
+});
+
+describe('capForTiredDay', () => {
+  it('never goes past the heaviest load of last time', () => {
+    expect(capForTiredDay({ loadKg: 45, lastTimeLoadsKg: [40, 42.5], assisted: false })).toBe(42.5);
+    expect(capForTiredDay({ loadKg: 37.5, lastTimeLoadsKg: [40], assisted: false })).toBe(37.5);
+  });
+
+  it('keeps at least the least help of last time on a help machine', () => {
+    expect(capForTiredDay({ loadKg: 15, lastTimeLoadsKg: [20, 25], assisted: true })).toBe(20);
+    expect(capForTiredDay({ loadKg: 30, lastTimeLoadsKg: [20], assisted: true })).toBe(30);
+  });
+
+  it('leaves the load alone without a last time', () => {
+    expect(capForTiredDay({ loadKg: 50, lastTimeLoadsKg: [], assisted: false })).toBe(50);
+  });
+
+  it('never proposes more than last time, whatever the proposal', () => {
+    fc.assert(
+      fc.property(
+        fc.double({ min: 0, max: 300, noNaN: true }),
+        fc.array(fc.double({ min: 0, max: 300, noNaN: true }), { minLength: 1 }),
+        (loadKg, last) =>
+          capForTiredDay({ loadKg, lastTimeLoadsKg: last, assisted: false }) <= Math.max(...last),
+      ),
+    );
   });
 });

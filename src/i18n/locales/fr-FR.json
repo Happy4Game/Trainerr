@@ -1266,6 +1266,7 @@
     "title": "Nouveautés",
     "help": "Ce qui a changé à chaque mise à jour",
     "titles": {
+      "fixesDecember": "Corrections importantes",
       "mascot": "Une mascotte et un décor vivant",
       "smoothMotion": "Une appli plus fluide",
       "warmupRest": "Échauffement : le repos se lance aussi",
@@ -1429,7 +1430,14 @@
       "ownWarmupSkip": "Échauffement proposé par l'appli : « Passer cette série » saute seulement la série affichée, « Passer l'échauffement » saute tout l'échauffement de la machine, même après avoir fermé l'appli.",
       "cameraLoading": "Pendant que la caméra s'ouvre, un écran soigné montre la pose à prendre, au lieu d'un cadre noir ou gris.",
       "poseGuides": "Cinq poses à tenir (face, profil, dos, biceps de face, biceps de dos), chacune avec sa silhouette sur la caméra et comment se placer.",
-      "photosInGallery": "Sur Android 10 et plus, tu choisis si tes photos apparaissent aussi dans l'appli Photos du téléphone (album Trainerr). Désactivé par défaut."
+      "photosInGallery": "Sur Android 10 et plus, tu choisis si tes photos apparaissent aussi dans l'appli Photos du téléphone (album Trainerr). Désactivé par défaut.",
+      "bicepsPhotos": "Les photos dans les poses « biceps de face » et « biceps de dos » s'enregistrent enfin : avant, elles étaient perdues sans message.",
+      "tiredEverySet": "« Pas en forme » : la charge ne monte plus à aucune série de la séance, plus seulement à la première.",
+      "poundsCsv": "Import de pesées : une colonne nommée comme « weight_lb » est bien lue en livres, puis convertie en kilos.",
+      "doubleTap": "Un double appui sur « Série faite », « Commencer » ou « Terminer » n'enregistre plus la série ou la séance deux fois.",
+      "makeUpSession": "Planning : rattraper une séance manquée un autre jour ne fait plus disparaître une séance plus tard dans la semaine.",
+      "crowdedBanner": "Salle bondée : le bandeau s'affiche de nouveau, et son bouton remplace vraiment la machine prise pour le reste de la séance.",
+      "zeroRepRecord": "Une tentative ratée à 0 répétition n'est plus comptée comme un record."
     }
   },
   "data": {

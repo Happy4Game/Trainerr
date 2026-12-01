@@ -251,3 +251,19 @@ export function startingProposal(input: {
   });
   return { loadKg: test.loadKg, targetReps: test.targetReps, kind: 'testSet' };
 }
+
+/**
+ * "Not in shape today": the load set on the machine never goes past last time,
+ * at any set of the session. On a help machine, more help is the lighter way.
+ */
+export function capForTiredDay(input: {
+  loadKg: number;
+  lastTimeLoadsKg: readonly number[];
+  assisted: boolean;
+}): number {
+  const { loadKg, lastTimeLoadsKg, assisted } = input;
+  if (lastTimeLoadsKg.length === 0) return loadKg;
+  return assisted
+    ? Math.max(loadKg, Math.min(...lastTimeLoadsKg))
+    : Math.min(loadKg, Math.max(...lastTimeLoadsKg));
+}
