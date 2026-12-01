@@ -156,7 +156,7 @@ Un hook Git (Husky) lance le lint, les types, les traductions et les tests avant
 | ----------------------- | ------------------------------------------------------------------------------------------------------- |
 | `src/domain/`           | Règles métier en TypeScript pur : progression, planning, stats… Aucune dépendance à Vue, Ionic, SQLite. |
 | `src/data/`             | Base SQLite, migrations, catalogue, traductions des consignes.                                          |
-| `src/views/`, `src/ui/` | Écrans et composants Vue / Ionic, sans règle métier.                                                    |
+| `src/views/`, `src/ui/` | Écrans et composants Vue / Ionic, sans règle métier. Pièces communes listées dans CONTRIBUTING.md.      |
 | `src/i18n/`             | Textes de l'interface, un fichier par langue.                                                           |
 | `tests/`, `e2e/`        | Tests unitaires (Vitest) et de bout en bout (Playwright).                                               |
 | `docs/adr/`             | Les décisions techniques et leurs raisons.                                                              |

@@ -1,13 +1,5 @@
 <script setup lang="ts">
-import {
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonModal,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/vue';
+import AppModal from '@/ui/AppModal.vue';
 import { Camera, Layers, PersonStanding, SwitchCamera, Timer } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -164,121 +156,112 @@ onBeforeUnmount(stop);
 </script>
 
 <template>
-  <ion-modal
-    :is-open="open"
+  <AppModal
+    :open="open"
+    :title="t('body.camera.title')"
     class="camera"
     @will-present="opening"
     @did-present="start"
-    @did-dismiss="close"
+    @close="close"
   >
-    <ion-header>
-      <ion-toolbar>
-        <ion-title>{{ t('body.camera.title') }}</ion-title>
-        <ion-buttons slot="end">
-          <ion-button @click="close">{{ t('common.close') }}</ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
-    <ion-content class="ion-padding">
-      <div class="poses" role="group" :aria-label="t('body.gallery.pose')">
-        <button
-          v-for="p in PHOTO_POSES"
-          :key="p"
-          type="button"
-          class="pose"
-          :class="{ chosen: p === pose }"
-          :aria-pressed="p === pose"
-          @click="pose = p"
-        >
-          <span class="pose-drawing">
-            <PoseGuide :shape="POSE_SHAPE[p]" />
-          </span>
-          {{ t(`body.gallery.poses.${p}`) }}
-        </button>
-      </div>
-      <p class="hint">{{ t(`body.camera.howTo.${pose}`) }}</p>
-
-      <div class="frame">
-        <video
-          ref="video"
-          :class="{ mirrored: facing === 'user', live: ready }"
-          playsinline
-          muted
-          :poster="EMPTY_POSTER"
-          :aria-label="t('body.camera.live')"
-          @playing="playing"
-        />
-        <img v-if="ghost && ready && !shot" class="ghost" :src="ghost" alt="" />
-        <div v-if="outline && !shot && !problem" class="outline" :class="{ waiting: !ready }">
-          <PoseGuide :shape="POSE_SHAPE[pose]" overlay />
-        </div>
-        <Transition name="fade">
-          <div v-if="!ready && !problem && !shot" class="loading" role="status">
-            <span class="loading-icon"><Camera :size="28" aria-hidden="true" /></span>
-            <p class="loading-title">{{ t('body.camera.opening') }}</p>
-            <p class="loading-sub">{{ t('body.camera.openingHint') }}</p>
-          </div>
-        </Transition>
-        <span v-if="countdown > 0" class="countdown" role="timer" aria-live="assertive">
-          {{ countdown }}
+    <div class="poses" role="group" :aria-label="t('body.gallery.pose')">
+      <button
+        v-for="p in PHOTO_POSES"
+        :key="p"
+        type="button"
+        class="pose"
+        :class="{ chosen: p === pose }"
+        :aria-pressed="p === pose"
+        @click="pose = p"
+      >
+        <span class="pose-drawing">
+          <PoseGuide :shape="POSE_SHAPE[p]" />
         </span>
-        <div v-if="problem && !shot" class="problem" role="alert">
-          <p>{{ t(`body.camera.problems.${problem}`) }}</p>
-          <label class="file-button">
-            {{ t('body.camera.useCameraApp') }}
-            <input type="file" accept="image/*" capture="user" @change="fromFile" />
-          </label>
-        </div>
-        <img v-if="shot" class="shot" :src="shot" :alt="t('body.camera.preview')" />
-      </div>
+        {{ t(`body.gallery.poses.${p}`) }}
+      </button>
+    </div>
+    <p class="hint">{{ t(`body.camera.howTo.${pose}`) }}</p>
 
-      <div v-if="shot" class="actions">
-        <ion-button fill="outline" @click="shot = undefined">{{
-          t('body.camera.retake')
-        }}</ion-button>
-        <ion-button @click="keep">{{ t('body.camera.keep') }}</ion-button>
+    <div class="frame">
+      <video
+        ref="video"
+        :class="{ mirrored: facing === 'user', live: ready }"
+        playsinline
+        muted
+        :poster="EMPTY_POSTER"
+        :aria-label="t('body.camera.live')"
+        @playing="playing"
+      />
+      <img v-if="ghost && ready && !shot" class="ghost" :src="ghost" alt="" />
+      <div v-if="outline && !shot && !problem" class="outline" :class="{ waiting: !ready }">
+        <PoseGuide :shape="POSE_SHAPE[pose]" overlay />
       </div>
-      <div v-else class="controls">
-        <button
-          type="button"
-          class="round"
-          :disabled="cameras < 2 || !ready"
-          :aria-label="t(facing === 'user' ? 'body.camera.toBack' : 'body.camera.toFront')"
-          @click="flip"
-        >
-          <SwitchCamera :size="24" aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          class="shutter"
-          :disabled="!ready || countdown > 0"
-          :aria-label="t('body.camera.shoot')"
-          @click="shoot"
-        />
-        <button
-          type="button"
-          class="round"
-          :aria-label="t('body.camera.timer', { seconds: timer })"
-          @click="timer = nextTimer(timer)"
-        >
-          <Timer :size="20" aria-hidden="true" />
-          <span class="timer">{{ timer > 0 ? `${timer} s` : t('body.camera.timerOff') }}</span>
-        </button>
-      </div>
-      <div v-if="!shot" class="toggles">
-        <label class="toggle">
-          <input v-model="outline" type="checkbox" />
-          <PersonStanding :size="18" aria-hidden="true" />
-          {{ t('body.camera.outline') }}
-        </label>
-        <label v-if="lastOfPose[pose]" class="toggle">
-          <input v-model="overlay" type="checkbox" />
-          <Layers :size="18" aria-hidden="true" />
-          {{ t('body.camera.overlay') }}
+      <Transition name="fade">
+        <div v-if="!ready && !problem && !shot" class="loading" role="status">
+          <span class="loading-icon"><Camera :size="28" aria-hidden="true" /></span>
+          <p class="loading-title">{{ t('body.camera.opening') }}</p>
+          <p class="loading-sub">{{ t('body.camera.openingHint') }}</p>
+        </div>
+      </Transition>
+      <span v-if="countdown > 0" class="countdown" role="timer" aria-live="assertive">
+        {{ countdown }}
+      </span>
+      <div v-if="problem && !shot" class="problem" role="alert">
+        <p>{{ t(`body.camera.problems.${problem}`) }}</p>
+        <label class="file-button">
+          {{ t('body.camera.useCameraApp') }}
+          <input type="file" accept="image/*" capture="user" @change="fromFile" />
         </label>
       </div>
-    </ion-content>
-  </ion-modal>
+      <img v-if="shot" class="shot" :src="shot" :alt="t('body.camera.preview')" />
+    </div>
+
+    <div v-if="shot" class="actions">
+      <ion-button fill="outline" @click="shot = undefined">{{
+        t('body.camera.retake')
+      }}</ion-button>
+      <ion-button @click="keep">{{ t('body.camera.keep') }}</ion-button>
+    </div>
+    <div v-else class="controls">
+      <button
+        type="button"
+        class="round"
+        :disabled="cameras < 2 || !ready"
+        :aria-label="t(facing === 'user' ? 'body.camera.toBack' : 'body.camera.toFront')"
+        @click="flip"
+      >
+        <SwitchCamera :size="24" aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        class="shutter"
+        :disabled="!ready || countdown > 0"
+        :aria-label="t('body.camera.shoot')"
+        @click="shoot"
+      />
+      <button
+        type="button"
+        class="round"
+        :aria-label="t('body.camera.timer', { seconds: timer })"
+        @click="timer = nextTimer(timer)"
+      >
+        <Timer :size="20" aria-hidden="true" />
+        <span class="timer">{{ timer > 0 ? `${timer} s` : t('body.camera.timerOff') }}</span>
+      </button>
+    </div>
+    <div v-if="!shot" class="toggles">
+      <label class="toggle">
+        <input v-model="outline" type="checkbox" />
+        <PersonStanding :size="18" aria-hidden="true" />
+        {{ t('body.camera.outline') }}
+      </label>
+      <label v-if="lastOfPose[pose]" class="toggle">
+        <input v-model="overlay" type="checkbox" />
+        <Layers :size="18" aria-hidden="true" />
+        {{ t('body.camera.overlay') }}
+      </label>
+    </div>
+  </AppModal>
 </template>
 
 <style scoped>

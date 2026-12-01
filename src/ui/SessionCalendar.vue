@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { IonButton } from '@ionic/vue';
+import DayTile from '@/ui/DayTile.vue';
+import { useDayFormat } from '@/ui/useDayFormat';
 import { Check, ChevronLeft, ChevronRight } from 'lucide-vue-next';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -15,7 +16,8 @@ import { useTemplateName } from '@/ui/useTemplateName';
 const props = defineProps<{ sessions: readonly SessionLog[]; today: IsoDate }>();
 const emit = defineEmits<{ open: [sessionId: string] }>();
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
+const { format } = useDayFormat();
 const templateLabel = useTemplateName();
 
 const view = ref<'month' | 'week'>('month');
@@ -33,11 +35,6 @@ const dayNames = computed(() =>
   })),
 );
 const week = computed(() => weekDays(shown.value));
-
-const format = (date: IsoDate, options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat(locale.value, { ...options, timeZone: 'UTC' }).format(
-    new Date(`${date}T00:00:00Z`),
-  );
 
 const title = computed(() =>
   view.value === 'month'
@@ -176,11 +173,8 @@ const setsOf = (s: SessionLog) => s.sets.filter((set) => !set.warmup).length;
             "
             @click="emit('open', s.id)"
           >
-            <span class="date" aria-hidden="true">
-              <span class="weekday">{{ format(day, { weekday: 'short' }) }}</span>
-              <span class="number">{{ Number(day.slice(8)) }}</span>
-            </span>
-            <span class="body">
+            <DayTile :date="day" />
+            <span class="body stack">
               <strong class="name">{{ templateLabel(s.templateId) }}</strong>
               <span class="time">{{ t('calendar.sets', { count: setsOf(s) }, setsOf(s)) }}</span>
             </span>
@@ -190,10 +184,7 @@ const setsOf = (s: SessionLog) => s.sets.filter((set) => !set.warmup).length;
           </button>
         </li>
         <li v-if="!byDay.has(day)" class="rest" :class="{ 'is-today': day === today }">
-          <span class="date" aria-hidden="true">
-            <span class="weekday">{{ format(day, { weekday: 'short' }) }}</span>
-            <span class="number">{{ Number(day.slice(8)) }}</span>
-          </span>
+          <DayTile :date="day" />
           <span class="visually-hidden">{{ dayLabel(day) }}</span>
           <span v-if="day <= today" class="rest-label">{{ t('calendar.rest') }}</span>
         </li>
@@ -292,17 +283,6 @@ const setsOf = (s: SessionLog) => s.sets.filter((set) => !set.warmup).length;
   gap: 12px;
   padding: 0 12px;
 }
-.date {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  line-height: 1.05;
-}
 .rest .date {
   height: 40px;
   color: var(--ion-color-medium-shade);
@@ -314,21 +294,6 @@ const setsOf = (s: SessionLog) => s.sets.filter((set) => !set.warmup).length;
 .done .date {
   background: rgba(var(--ion-color-success-rgb), 0.16);
   color: var(--ion-color-success-shade);
-}
-.weekday {
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-transform: capitalize;
-}
-.number {
-  font-size: 1.15rem;
-  font-weight: 800;
-}
-.body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
 }
 .name {
   font-size: 1.05rem;
@@ -351,14 +316,6 @@ const setsOf = (s: SessionLog) => s.sets.filter((set) => !set.warmup).length;
   color: var(--ion-color-success-shade);
   font-size: 0.8rem;
   font-weight: 700;
-}
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 .month {
   width: 100%;

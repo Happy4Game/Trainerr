@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IonButton } from '@ionic/vue';
+import ProgressRing from '@/ui/ProgressRing.vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useSettings } from '@/ui/useSettings';
@@ -31,9 +31,6 @@ const clock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 const label = computed(() => clock(remaining.value));
 const totalLabel = computed(() => clock(Math.round(total.value / 1000)));
-const RADIUS = 54;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
-const dash = computed(() => CIRCUMFERENCE * (remainingMs.value / total.value));
 /** The last 5 seconds: the card turns green and the dial beats, readable at a glance. */
 const ending = computed(() => remaining.value > 0 && remaining.value <= 5);
 
@@ -61,16 +58,7 @@ onBeforeUnmount(() => clearInterval(timer));
     <!-- The water goes down with the time left. -->
     <WaveBand :level="remainingMs / total" />
     <div class="dial">
-      <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
-        <circle class="track" cx="60" cy="60" :r="RADIUS" />
-        <circle
-          class="progress"
-          cx="60"
-          cy="60"
-          :r="RADIUS"
-          :stroke-dasharray="`${dash} ${CIRCUMFERENCE}`"
-        />
-      </svg>
+      <ProgressRing :fraction="remainingMs / total" />
       <div class="text">
         <span class="title">{{ t('session.rest.title') }}</span>
         <span class="time" aria-hidden="true">{{ label }}</span>
@@ -141,24 +129,6 @@ onBeforeUnmount(() => clearInterval(timer));
   width: 176px;
   height: 176px;
 }
-.ring {
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-}
-.ring circle {
-  fill: none;
-  stroke-width: 9;
-}
-.track {
-  stroke: currentcolor;
-  opacity: 0.2;
-}
-.progress {
-  stroke: currentcolor;
-  stroke-linecap: round;
-  transition: stroke-dasharray 0.25s linear;
-}
 .text {
   position: absolute;
   inset: 0;
@@ -203,13 +173,5 @@ onBeforeUnmount(() => clearInterval(timer));
 .actions .skip {
   --background: var(--tr-hero-text);
   --color: var(--ion-color-primary);
-}
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }
 </style>

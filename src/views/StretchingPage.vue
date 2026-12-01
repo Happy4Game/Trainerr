@@ -1,16 +1,6 @@
 <script setup lang="ts">
 import { celebrate } from '@/ui/decor/celebrate';
-import {
-  IonBackButton,
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonPage,
-  IonTitle,
-  IonToolbar,
-  useIonRouter,
-} from '@ionic/vue';
+import { useIonRouter } from '@ionic/vue';
 import { PersonStanding } from 'lucide-vue-next';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';

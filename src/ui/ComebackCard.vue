@@ -1,13 +1,4 @@
 <script setup lang="ts">
-import {
-  IonButton,
-  IonCard,
-  IonCardContent,
-  IonCardHeader,
-  IonCardTitle,
-  IonInput,
-  IonProgressBar,
-} from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { comebackStartLoad, returnToLevel, type PauseLength } from '@/domain/comeback';

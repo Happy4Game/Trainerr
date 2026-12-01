@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { IonButton, IonInput, IonItem, IonLabel, IonListHeader } from '@ionic/vue';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { parseLoad } from '@/domain/loadSteps';

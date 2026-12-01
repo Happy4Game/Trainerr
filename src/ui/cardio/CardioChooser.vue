@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { IonItem, IonToggle } from '@ionic/vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
@@ -55,7 +54,7 @@ async function toggle(on: boolean): Promise<void> {
     </ion-toggle>
   </ion-item>
   <section v-if="plan" class="cardio-plan" :aria-label="t('cardio.choose.title')">
-    <div class="chips" role="radiogroup" :aria-label="t('cardio.entry.machine')">
+    <div class="chips chip-row" role="radiogroup" :aria-label="t('cardio.entry.machine')">
       <button
         v-for="m in CARDIO_MACHINES"
         :key="m.id"
@@ -70,7 +69,7 @@ async function toggle(on: boolean): Promise<void> {
         {{ text.name(m.id) }}
       </button>
     </div>
-    <div class="chips" role="radiogroup" :aria-label="t('cardio.choose.minutes')">
+    <div class="chips chip-row" role="radiogroup" :aria-label="t('cardio.choose.minutes')">
       <button
         v-for="m in MINUTES"
         :key="m"
@@ -84,7 +83,7 @@ async function toggle(on: boolean): Promise<void> {
         {{ t('cardio.units.minutes', { n: m }) }}
       </button>
     </div>
-    <div class="chips" role="radiogroup" :aria-label="t('cardio.choose.when')">
+    <div class="chips chip-row" role="radiogroup" :aria-label="t('cardio.choose.when')">
       <button
         v-for="p in POSITIONS"
         :key="p"
@@ -126,11 +125,6 @@ async function toggle(on: boolean): Promise<void> {
   display: grid;
   gap: 8px;
   margin-block-end: 8px;
-}
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
 }
 .chip {
   display: inline-flex;

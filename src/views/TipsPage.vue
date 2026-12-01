@@ -1,18 +1,4 @@
 <script setup lang="ts">
-import {
-  IonBackButton,
-  IonButtons,
-  IonCard,
-  IonCardContent,
-  IonCardHeader,
-  IonCardSubtitle,
-  IonCardTitle,
-  IonContent,
-  IonHeader,
-  IonPage,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/vue';
 import { useI18n } from 'vue-i18n';
 import { sourceById } from '@/data/content/sources';
 import { TIPS } from '@/data/content/tips';

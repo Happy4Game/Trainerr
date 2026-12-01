@@ -1,16 +1,5 @@
 <script setup lang="ts">
-import {
-  IonBackButton,
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonPage,
-  IonSegment,
-  IonSegmentButton,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/vue';
+import { useDayFormat } from '@/ui/useDayFormat';
 import { Camera, Columns2, ImagePlus } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -41,6 +30,7 @@ import { useRouter } from 'vue-router';
 type Photo = BodyPhoto;
 
 const { t, locale } = useI18n();
+const { dayMonthYear: shortDate } = useDayFormat();
 const session = useSession();
 
 const body = useBodyMeasurements();
@@ -77,13 +67,6 @@ const monthName = (month: string) =>
   new Intl.DateTimeFormat(locale.value, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
     new Date(`${month}-01T00:00:00Z`),
   );
-const shortDate = (date: string) =>
-  new Intl.DateTimeFormat(locale.value, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(`${date}T00:00:00Z`));
 
 async function importFiles(event: Event): Promise<void> {
   const input = event.target as HTMLInputElement;

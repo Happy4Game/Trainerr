@@ -1,13 +1,5 @@
 <script setup lang="ts">
-import {
-  IonButton,
-  IonItem,
-  IonLabel,
-  IonListHeader,
-  IonSelect,
-  IonSelectOption,
-  IonToggle,
-} from '@ionic/vue';
+import SettingToggle from '@/ui/SettingToggle.vue';
 import { Minus, Plus } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -93,17 +85,12 @@ function setPairs(kgValue: number, pairs: number): Promise<void> {
       <Plus :size="20" aria-hidden="true" />
     </ion-button>
   </ion-item>
-  <ion-item>
-    <ion-toggle
-      :checked="config.collarKg !== undefined"
-      @ion-change="save({ collarKg: $event.detail.checked ? COLLAR_KG : undefined })"
-    >
-      <ion-label class="ion-text-wrap">
-        {{ t('settings.plates.collars') }}
-        <p>{{ t('settings.plates.collarsHelp', { load: kg(COLLAR_KG * 2) }) }}</p>
-      </ion-label>
-    </ion-toggle>
-  </ion-item>
+  <SettingToggle
+    :checked="config.collarKg !== undefined"
+    :label="t('settings.plates.collars')"
+    :help="t('settings.plates.collarsHelp', { load: kg(COLLAR_KG * 2) })"
+    @change="save({ collarKg: $event ? COLLAR_KG : undefined })"
+  />
   <ion-item lines="none">
     <ion-label class="ion-text-wrap">
       <p>{{ t('settings.plates.help') }}</p>

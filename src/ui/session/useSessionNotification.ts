@@ -1,3 +1,4 @@
+import { useExerciseName } from '@/ui/useExerciseName';
 import { computed, onUnmounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useTemplateName } from '@/ui/useTemplateName';
@@ -20,17 +21,14 @@ import { AUTO_FINISH_MINUTES } from '@/domain/autoFinish';
  * → nothing is shown.
  */
 export function useSessionNotification(): void {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const session = useSession();
   const { settings } = useSettings();
   const templateLabel = useTemplateName();
   const { load: kg } = useUnits();
 
   const enabled = computed(() => settings.value?.sessionNotification !== false);
-  const nameOf = (id: string) => {
-    const e = session.entryOf(id)?.exercise;
-    return e ? (locale.value.startsWith('fr') ? e.name : e.nameEn) : id;
-  };
+  const { nameOf } = useExerciseName();
   const setLine = (id: string) => {
     const done = session.workSetsInSession(id).length;
     const total = session.plannedSets(id);

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IonCard, IonCardContent, IonCardHeader, IonCardTitle } from '@ionic/vue';
+import { useDayFormat } from '@/ui/useDayFormat';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { LoadSteps } from '@/domain/loadSteps';
@@ -12,16 +12,13 @@ import { useUnits } from '@/ui/useUnits';
 
 const props = defineProps<{ exerciseId: string; name: string; steps: LoadSteps }>();
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
+const { dayMonth: shortDate } = useDayFormat();
 const session = useSession();
 const { load, toDisplay, symbol } = useUnits();
 
 const curve = computed(() => strengthCurve(session.realHistory.value, props.exerciseId));
 const best = computed(() => Math.max(0, ...curve.value.map((p) => p.oneRepMax)));
-const shortDate = (date: string) =>
-  new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
-    new Date(`${date}T00:00:00Z`),
-  );
 /** "How much for X reps?" from the best estimated 1RM, rounded down to a machine step. */
 const targets = computed(() =>
   best.value > 0 && props.steps.length > 0
@@ -46,7 +43,7 @@ const targets = computed(() =>
         :unit="t('stats.strength.unit', { unit: symbol })"
       />
       <p>{{ t('progress.best', { load: load(best) }) }}</p>
-      <p v-if="detectStagnation(curve)" class="note" role="note">
+      <p v-if="detectStagnation(curve)" class="note warning-banner" role="note">
         {{ t('stats.strength.stagnation') }}
       </p>
       <h3>{{ t('progress.forReps') }}</h3>
@@ -70,11 +67,5 @@ h3 {
   gap: 12px;
   padding: 0;
   list-style: none;
-}
-.note {
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: var(--ion-color-warning);
-  color: var(--ion-color-warning-contrast);
 }
 </style>

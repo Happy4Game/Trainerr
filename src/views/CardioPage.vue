@@ -1,14 +1,5 @@
 <script setup lang="ts">
-import {
-  IonBackButton,
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonPage,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/vue';
+import { useDayFormat } from '@/ui/useDayFormat';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
@@ -28,7 +19,8 @@ import { useCardio } from '@/ui/session/useCardio';
 /** A cardio machine: the muscles it works, the advice, and my results on it. */
 const props = defineProps<{ id: string }>();
 
-const { t, n, locale } = useI18n();
+const { t, n } = useI18n();
+const { dayMonth: shortDate } = useDayFormat();
 const text = useCardioText();
 const drawingOf = (id: CardioId) => `${import.meta.env.BASE_URL}${cardioDrawing(id)}`;
 const cardio = useCardio();
@@ -41,10 +33,6 @@ const history = computed(() =>
     .reverse(),
 );
 const longest = computed(() => Math.max(0, ...history.value.map((l) => l.distanceKm ?? 0)));
-const shortDate = (date: string) =>
-  new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
-    new Date(`${date}T00:00:00Z`),
-  );
 
 const open = ref(false);
 const editing = ref<DatedCardio>();
@@ -111,7 +99,7 @@ const remove = once(async () => {
         <p v-else-if="longest > 0" class="hint">
           {{ t('cardio.page.longest', { km: n(longest) }) }}
         </p>
-        <ul class="history">
+        <ul class="history plain-list">
           <li v-for="entry in history" :key="entry.id">
             <button
               type="button"
@@ -166,11 +154,6 @@ h2 {
 .hint {
   color: var(--tr-text-muted);
   font-size: 0.9rem;
-}
-.history {
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .entry {
   display: flex;

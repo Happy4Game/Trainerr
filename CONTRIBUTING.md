@@ -67,6 +67,7 @@ Le hook Git lance déjà le lint, les types, les traductions et les tests unitai
 - **TypeScript strict**, partout. Pas de `any` ni de `as never` pour faire taire le compilateur.
 - **`src/domain/` reste pur** : règles métier en TypeScript simple, sans Vue, Ionic, Capacitor ni SQLite (ESLint le vérifie). Toute règle qui décide quelque chose (charge, ordre, conseil) vit là et a ses tests.
 - **Les écrans n'ont pas de règle métier** : `src/views/` et `src/ui/` affichent et appellent le domaine ou les dépôts de `src/data/`.
+- **Réutilise avant d'écrire** : cherche d'abord si la pièce existe. Composants Ionic déclarés une fois pour toute l'appli (`src/ui/ionicComponents.ts`, pas d'import dans chaque écran) ; fenêtre `AppModal`, réglage `SettingToggle`, `DayTile`, `ProgressRing`, `RirPicker` ; `useDayFormat` pour écrire une date, `useExerciseName` pour le nom d'un exercice, `thumbnailOf` pour sa vignette ; classes communes dans `src/theme/utilities.css` (`visually-hidden`, `plain-list`, `stack`, `chip-row`, `warning-banner`, `text-link`, `tr-hit`).
 - **Lis le code autour avant d'écrire** : suis les noms, le style et la densité de commentaires existants. Les commentaires disent _pourquoi_, pas _quoi_.
 - **Nouvelle dépendance** : seulement si elle apporte vraiment quelque chose, avec une licence acceptée (voir plus bas), et une version figée.
 - **Choix structurant** (nouvelle bibliothèque, format de données, architecture) : ajoute une courte décision dans [docs/adr/](docs/adr/).

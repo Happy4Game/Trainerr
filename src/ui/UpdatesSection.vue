@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IonButton, IonItem, IonLabel, IonListHeader, IonToggle } from '@ionic/vue';
+import SettingToggle from '@/ui/SettingToggle.vue';
 import { useI18n } from 'vue-i18n';
 import UpdatePanel from '@/ui/UpdatePanel.vue';
 import { useUpdates } from '@/ui/updates';
@@ -28,16 +28,11 @@ const { supported, installed, state, check } = useUpdates();
     <ion-item lines="none">
       <UpdatePanel />
     </ion-item>
-    <ion-item>
-      <ion-toggle
-        :checked="settings.autoUpdateCheck !== false"
-        @ion-change="updateSettings({ autoUpdateCheck: $event.detail.checked })"
-      >
-        <ion-label class="ion-text-wrap">
-          {{ t('updates.auto') }}
-          <p>{{ t('updates.autoHelp') }}</p>
-        </ion-label>
-      </ion-toggle>
-    </ion-item>
+    <SettingToggle
+      :checked="settings.autoUpdateCheck !== false"
+      :label="t('updates.auto')"
+      :help="t('updates.autoHelp')"
+      @change="updateSettings({ autoUpdateCheck: $event })"
+    />
   </template>
 </template>

@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { IonButton, IonChip, IonInput, IonLabel } from '@ionic/vue';
+import RirPicker from './RirPicker.vue';
+import { useExerciseName } from '@/ui/useExerciseName';
+import { useDayFormat } from '@/ui/useDayFormat';
+import { IonInput } from '@ionic/vue';
 import {
   ArrowLeftRight,
   Equal,
@@ -29,8 +32,7 @@ import type { Difficulty } from '@/domain/types';
 import { parseVoiceSet } from '@/domain/voiceInput';
 import { setAdvice, type SetAdvice } from '@/domain/setAdvice';
 import { useSession } from './useSession';
-import { useRirText } from './useRirText';
-import { illustrationFor } from '@/data/catalog/exerciseImages';
+import { thumbnailOf } from '@/data/catalog/exerciseImages';
 import { createRecognition, voiceSupported } from './voice';
 import { unlockSound } from './restSound';
 import { useUnits } from '@/ui/useUnits';
@@ -43,6 +45,7 @@ const props = defineProps<{ exerciseId: string }>();
 const emit = defineEmits<{ busy: []; replace: []; plates: [loadKg: number] }>();
 
 const { t, n, locale } = useI18n();
+const { dayMonth: shortDay } = useDayFormat();
 const session = useSession();
 
 const entry = computed(() => session.entryOf(props.exerciseId));
@@ -50,10 +53,7 @@ const proposal = computed(() => session.proposalFor(props.exerciseId));
 /** A light test set: the feeling sets the load, so each answer says what it does. */
 const testSet = computed(() => proposal.value?.reason === 'testSet');
 const cardLink = computed(() => `/tabs/session/exercise/${encodeURIComponent(props.exerciseId)}`);
-const thumbnail = computed(() => {
-  const image = illustrationFor(props.exerciseId)?.images[0];
-  return image ? `${import.meta.env.BASE_URL}exercise-images/${image.file}` : undefined;
-});
+const thumbnail = computed(() => thumbnailOf(props.exerciseId));
 const steps = computed(() => (entry.value ? session.stepsOf(entry.value) : []));
 const done = computed(() => session.workSetsInSession(props.exerciseId).length);
 /** "Not in shape today": one set less per exercise, no load increase. */
@@ -72,10 +72,7 @@ const warmupsDone = computed(
 const closeOnes = computed(() =>
   done.value === 0 ? session.replacements(props.exerciseId).slice(0, 3) : [],
 );
-const closeName = (id: string) => {
-  const e = session.entryOf(id)?.exercise;
-  return e ? (locale.value.startsWith('fr') ? e.name : e.nameEn) : id;
-};
+const { nameOf: closeName } = useExerciseName();
 const target = computed(() => session.plannedSets(props.exerciseId));
 
 const load = ref(0);
@@ -257,8 +254,6 @@ const ADVICE_ICON: Record<SetAdvice, string> = {
   comeback: '↺',
 };
 
-const RIR_VALUES = [0, 1, 2, 3, 4] as const;
-
 /** Last session next to today, set by set (real load: less help counts as heavier). */
 const lastDate = computed(() => session.lastTimeDate(props.exerciseId));
 /** The session before last time, to see two sessions back (shown when it has work sets). */
@@ -289,13 +284,8 @@ const comparison = computed(() => {
   );
 });
 const TREND_ICON = { up: TrendingUp, same: Equal, down: TrendingDown } as const;
-const shortDay = (date: string) =>
-  new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
-    new Date(`${date}T00:00:00Z`),
-  );
 
 /** The rest a set starts, set by the exercise only: seen before the tap. */
-const rirText = useRirText();
 const restPreview = computed(() => session.restPreview(props.exerciseId));
 const clock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
@@ -557,10 +547,14 @@ function listen(): void {
       <p class="why">{{ t(`session.reason.${proposal.reason}`) }}</p>
       <p v-if="goal" class="goal" data-testid="goal">🎯 {{ goal }}</p>
     </div>
-    <p v-if="proposal.reminders.includes('rangeOfMotion')" class="reminder" role="note">
+    <p
+      v-if="proposal.reminders.includes('rangeOfMotion')"
+      class="reminder warning-banner"
+      role="note"
+    >
       {{ t('session.reminder.rangeOfMotion') }}
     </p>
-    <p v-if="proposal.reminders.includes('technique')" class="reminder" role="note">
+    <p v-if="proposal.reminders.includes('technique')" class="reminder warning-banner" role="note">
       {{ t('session.reminder.technique') }}
     </p>
 
@@ -739,21 +733,7 @@ function listen(): void {
           <ion-label>{{ t('session.slowTempo') }}</ion-label>
         </ion-chip>
       </div>
-      <fieldset class="rir">
-        <legend>{{ t('session.rir.label') }}</legend>
-        <ion-chip
-          v-for="value in RIR_VALUES"
-          :key="value"
-          :outline="rir !== value"
-          v-bind="rir === value ? { color: 'primary' } : {}"
-          role="radio"
-          :aria-checked="rir === value"
-          :aria-label="rirText(value)"
-          @click="rir = rir === value ? undefined : value"
-        >
-          <ion-label>{{ value === 4 ? '4+' : value }}</ion-label>
-        </ion-chip>
-      </fieldset>
+      <RirPicker v-model="rir" class="rir" />
       <p class="help">{{ t('session.rir.help') }}</p>
       <ion-input
         v-model="setNote"
@@ -976,22 +956,7 @@ h2 {
   font-weight: 600;
 }
 .rir {
-  border: 0;
   margin: 8px 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-}
-.rir legend {
-  font-weight: 600;
-  margin-bottom: 4px;
-}
-.rir ion-chip {
-  min-width: 48px;
-  min-height: 48px;
-  justify-content: center;
 }
 .done-row {
   display: grid;
@@ -1116,12 +1081,6 @@ h2 {
 }
 .superset ion-button {
   margin: 0;
-}
-.reminder {
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: var(--ion-color-warning);
-  color: var(--ion-color-warning-contrast);
 }
 .stepper {
   /* Une carte par réglage : libellé en haut, puis − valeur +. Les deux cartes

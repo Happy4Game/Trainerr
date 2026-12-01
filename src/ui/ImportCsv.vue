@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { IonButton, IonSegment, IonSegmentButton, IonLabel } from '@ionic/vue';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { openAppDatabase } from '@/data/appDatabase';

@@ -1,13 +1,4 @@
 <script setup lang="ts">
-import {
-  IonButton,
-  IonCard,
-  IonCardContent,
-  IonCardHeader,
-  IonCardTitle,
-  IonItem,
-  IonToggle,
-} from '@ionic/vue';
 import { House, LayoutList, Pencil, Play, Plus, Zap } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -245,7 +236,7 @@ const insights = usePlanInsights(preview);
   >
     <h2 class="menu-heading">{{ t('customSession.mine') }}</h2>
     <div v-for="c in customSessions" :key="c.id" class="custom">
-      <div class="custom-text">
+      <div class="custom-text stack">
         <strong>{{ c.name }}</strong>
         <span class="muted">{{ t('customSession.exercises', c.exerciseIds.length) }}</span>
       </div>
@@ -382,12 +373,6 @@ const insights = usePlanInsights(preview);
   border-radius: var(--app-radius);
   background: var(--ion-card-background);
   box-shadow: var(--app-shadow);
-}
-.custom-text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
 }
 .superset-choice {
   --background: transparent;

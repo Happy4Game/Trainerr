@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { IonButton, IonChip, IonInput, IonItem, IonLabel, IonList, IonNote } from '@ionic/vue';
 import { X } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';

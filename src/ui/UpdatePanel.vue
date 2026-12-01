@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { IonButton } from '@ionic/vue';
 import { useI18n } from 'vue-i18n';
 import { useUpdates } from '@/ui/updates';
 

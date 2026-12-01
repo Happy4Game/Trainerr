@@ -1,24 +1,10 @@
 <script setup lang="ts">
+import AppModal from '@/ui/AppModal.vue';
 import { vSearchLabel } from '@/ui/searchLabel';
-import {
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonItem,
-  IonItemDivider,
-  IonLabel,
-  IonList,
-  IonModal,
-  IonSearchbar,
-  IonThumbnail,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/vue';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { isPopular } from '@/data/catalog/curated';
-import { illustrationFor } from '@/data/catalog/exerciseImages';
+import { thumbnailOf } from '@/data/catalog/exerciseImages';
 import { compareCatalog, compareNames, matchesSearch } from '@/domain/catalogSearch';
 import type { MuscleId } from '@/domain/muscles';
 import { useCatalog } from '@/ui/useCatalog';
@@ -61,7 +47,7 @@ const rows = computed(() => {
       ),
     )
     .map((entry) => {
-      const image = illustrationFor(entry.exercise.id)?.images[0];
+      const thumbnail = thumbnailOf(entry.exercise.id);
       return {
         id: entry.exercise.id,
         name: french ? entry.exercise.name : entry.exercise.nameEn,
@@ -69,8 +55,8 @@ const rows = computed(() => {
         suggested: suggested.includes(entry.exercise.id),
         focused: entry.exercise.primaryMuscles.some((m) => focus.has(m)),
         popular: isPopular(entry.exercise.id),
-        illustrated: image !== undefined,
-        ...(image ? { thumbnail: `${import.meta.env.BASE_URL}exercise-images/${image.file}` } : {}),
+        illustrated: thumbnail !== undefined,
+        ...(thumbnail ? { thumbnail } : {}),
       };
     })
     .sort(
@@ -98,14 +84,14 @@ function pick(id: string): void {
 </script>
 
 <template>
-  <ion-modal :is-open="open" @did-dismiss="emit('close')">
-    <ion-header>
-      <ion-toolbar>
-        <ion-title>{{ title }}</ion-title>
-        <ion-buttons slot="end">
-          <ion-button @click="emit('close')">{{ t('picker.cancel') }}</ion-button>
-        </ion-buttons>
-      </ion-toolbar>
+  <AppModal
+    :open="open"
+    :title="title"
+    :close-label="t('picker.cancel')"
+    :padded="false"
+    @close="emit('close')"
+  >
+    <template #header>
       <ion-toolbar>
         <ion-searchbar
           v-model="query"
@@ -115,33 +101,31 @@ function pick(id: string): void {
           :aria-label="t('catalog.search')"
         />
       </ion-toolbar>
-    </ion-header>
-    <ion-content>
-      <ion-list
-        v-for="section in sections"
-        :key="section.key"
-        :aria-label="section.title || undefined"
-      >
-        <ion-item-divider v-if="section.title">
-          <ion-label>{{ section.title }}</ion-label>
-        </ion-item-divider>
-        <ion-item v-for="row in section.rows" :key="row.id" button @click="pick(row.id)">
-          <ion-thumbnail slot="start" class="thumbnail" aria-hidden="true">
-            <img v-if="row.thumbnail" :src="row.thumbnail" alt="" loading="lazy" />
-          </ion-thumbnail>
-          <ion-label class="ion-text-wrap">
-            <h2>{{ row.name }}</h2>
-            <p v-if="row.suggested" class="suggested">{{ t('picker.sameMovement') }}</p>
-            <p v-else-if="row.favorite">{{ t('picker.mine') }}</p>
-            <p v-else-if="row.popular">{{ t('picker.popular') }}</p>
-          </ion-label>
-        </ion-item>
-      </ion-list>
-      <p v-if="rows.length === 0" class="ion-padding">
-        {{ t('catalog.empty') }}
-      </p>
-    </ion-content>
-  </ion-modal>
+    </template>
+    <ion-list
+      v-for="section in sections"
+      :key="section.key"
+      :aria-label="section.title || undefined"
+    >
+      <ion-item-divider v-if="section.title">
+        <ion-label>{{ section.title }}</ion-label>
+      </ion-item-divider>
+      <ion-item v-for="row in section.rows" :key="row.id" button @click="pick(row.id)">
+        <ion-thumbnail slot="start" class="thumbnail" aria-hidden="true">
+          <img v-if="row.thumbnail" :src="row.thumbnail" alt="" loading="lazy" />
+        </ion-thumbnail>
+        <ion-label class="ion-text-wrap">
+          <h2>{{ row.name }}</h2>
+          <p v-if="row.suggested" class="suggested">{{ t('picker.sameMovement') }}</p>
+          <p v-else-if="row.favorite">{{ t('picker.mine') }}</p>
+          <p v-else-if="row.popular">{{ t('picker.popular') }}</p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+    <p v-if="rows.length === 0" class="ion-padding">
+      {{ t('catalog.empty') }}
+    </p>
+  </AppModal>
 </template>
 
 <style scoped>

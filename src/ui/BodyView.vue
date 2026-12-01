@@ -1,13 +1,6 @@
 <script setup lang="ts">
+import { useDayFormat } from '@/ui/useDayFormat';
 import { celebrate } from '@/ui/decor/celebrate';
-import {
-  IonButton,
-  IonCard,
-  IonCardContent,
-  IonCardHeader,
-  IonCardTitle,
-  IonInput,
-} from '@ionic/vue';
 import { Camera, Columns2 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -30,7 +23,8 @@ import { useUnits } from '@/ui/useUnits';
 import { useSession } from '@/ui/session/useSession';
 import { useRouter } from 'vue-router';
 
-const { t, n, locale } = useI18n();
+const { t, n } = useI18n();
+const { dayMonth, dayMonthYear: shortDate } = useDayFormat();
 const session = useSession();
 const { load, symbol, fromInput, toDisplay } = useUnits();
 const body = useBodyMeasurements();
@@ -51,18 +45,6 @@ const lastWeight = computed(
 const trend = computed(() => bodyWeightTrend(measurements.value, todayIso()));
 /** "+0,3 kg", "−0,5 kg", "0 kg". */
 const signed = (kg: number) => (kg > 0 ? `+${load(kg)}` : kg < 0 ? `−${load(-kg)}` : load(0));
-const dayMonth = (day: string) =>
-  new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
-    new Date(`${day}T00:00:00Z`),
-  );
-
-const shortDate = (date: string) =>
-  new Intl.DateTimeFormat(locale.value, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(`${date}T00:00:00Z`));
 
 async function save(): Promise<void> {
   const typed = parseLoad(weight.value);

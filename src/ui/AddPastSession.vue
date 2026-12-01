@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IonButton, IonInput, IonSelect, IonSelectOption, useIonRouter } from '@ionic/vue';
+import { useIonRouter } from '@ionic/vue';
 import { CalendarPlus } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';

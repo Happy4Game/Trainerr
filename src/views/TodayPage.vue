@@ -1,18 +1,6 @@
 <script setup lang="ts">
+import { useExerciseName } from '@/ui/useExerciseName';
 import { useTemplateName } from '@/ui/useTemplateName';
-import {
-  IonButton,
-  IonButtons,
-  IonCard,
-  IonCardContent,
-  IonCardHeader,
-  IonCardTitle,
-  IonContent,
-  IonHeader,
-  IonPage,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/vue';
 import { ArrowLeftRight, Check, PersonStanding, Settings, TrendingUp } from 'lucide-vue-next';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -28,7 +16,7 @@ import { useLoadLabel } from '@/ui/session/useLoadLabel';
 import GoogleBackup from '@/ui/GoogleBackup.vue';
 import WeeklyAdviceCard from '@/ui/WeeklyAdviceCard.vue';
 import UsualLoads from '@/ui/session/UsualLoads.vue';
-import { illustrationFor } from '@/data/catalog/exerciseImages';
+import { thumbnailOf } from '@/data/catalog/exerciseImages';
 import { useSession } from '@/ui/session/useSession';
 import { todayIso } from '@/ui/today';
 import MascotTip from '@/ui/decor/MascotTip.vue';
@@ -69,14 +57,14 @@ interface PreviewRow {
 const rows = computed<PreviewRow[]>(() =>
   planIds.value.map((id) => {
     const exercise = session.entryOf(id)?.exercise;
-    const image = illustrationFor(id)?.images[0];
+    const thumbnail = thumbnailOf(id);
     const sets = session.plannedSets(id);
     const proposed = session.proposalFor(id)?.loadKg ?? 0;
     const doneSets = session.workSetsInSession(id).length;
     return {
       id,
       name: exercise ? (locale.value.startsWith('fr') ? exercise.name : exercise.nameEn) : id,
-      ...(image ? { thumbnail: `${import.meta.env.BASE_URL}exercise-images/${image.file}` } : {}),
+      ...(thumbnail ? { thumbnail } : {}),
       detail: t('today.line', { sets, load: loadOf(id, proposed) }),
       ...(active.value && doneSets > 0
         ? {}
@@ -98,10 +86,7 @@ const catchUpText = computed(() => (active.value ? undefined : insights.catchUpT
 
 /** Very close machines for an exercise of the preview, opened one row at a time. */
 const choosing = ref<string>();
-const nameOf = (id: string) => {
-  const e = session.entryOf(id)?.exercise;
-  return e ? (locale.value.startsWith('fr') ? e.name : e.nameEn) : id;
-};
+const { nameOf } = useExerciseName();
 async function swap(fromId: string, toId: string): Promise<void> {
   choosing.value = undefined;
   await session.swapPlanned(fromId, toId);
@@ -199,7 +184,7 @@ const streak = computed(() =>
               >
                 <img :src="row.thumbnail" alt="" />
               </router-link>
-              <span class="preview-text">
+              <span class="preview-text stack">
                 <span class="preview-name">{{ row.name }}</span>
                 <span class="preview-detail">{{ row.detail }}</span>
                 <span v-if="!active && session.swappedFrom(row.id)" class="preview-detail">
@@ -473,12 +458,6 @@ const streak = computed(() =>
   object-fit: contain;
   border-radius: 8px;
   background: #fff; /* dessins au trait noir : fond blanc dans les deux thèmes */
-}
-.preview-text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
 }
 .preview-name {
   font-weight: 700;

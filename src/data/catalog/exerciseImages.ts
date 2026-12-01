@@ -27,6 +27,12 @@ export function illustrationFor(exerciseId: string): ExerciseIllustration | unde
   return illustrations[exerciseId];
 }
 
+/** First drawing of the exercise, as an address the app can show (small picture of a list). */
+export function thumbnailOf(exerciseId: string): string | undefined {
+  const image = illustrationFor(exerciseId)?.images[0];
+  return image ? `${import.meta.env.BASE_URL}exercise-images/${image.file}` : undefined;
+}
+
 export function allIllustrations(): Readonly<Record<string, ExerciseIllustration>> {
   return illustrations;
 }

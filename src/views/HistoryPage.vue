@@ -1,22 +1,15 @@
 <script setup lang="ts">
+import { useExerciseName } from '@/ui/useExerciseName';
+import DayTile from '@/ui/DayTile.vue';
+import { useDayFormat } from '@/ui/useDayFormat';
 import { CalendarCheck, ChevronRight } from 'lucide-vue-next';
 import EmptyState from '@/ui/EmptyState.vue';
 import { useTemplateName } from '@/ui/useTemplateName';
-import {
-  IonContent,
-  IonHeader,
-  IonLabel,
-  IonPage,
-  IonSegment,
-  IonSegmentButton,
-  IonTitle,
-  IonToolbar,
-  onIonViewWillEnter,
-} from '@ionic/vue';
+import { onIonViewWillEnter } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
-import { illustrationFor } from '@/data/catalog/exerciseImages';
+import { thumbnailOf } from '@/data/catalog/exerciseImages';
 import { recordsBySession, sessionWorkload } from '@/domain/stats';
 import AddPastSession from '@/ui/AddPastSession.vue';
 import { useSession } from '@/ui/session/useSession';
@@ -61,15 +54,12 @@ watch(view, (v) => {
   if (v === 'body') void body.reload();
 });
 
-const { t, n, locale } = useI18n();
+const { t, n } = useI18n();
+const { format: formatDate } = useDayFormat();
 const templateLabel = useTemplateName();
 const session = useSession();
 const { load } = useUnits();
 
-const thumbnailOf = (id: string) => {
-  const image = illustrationFor(id)?.images[0];
-  return image ? `${import.meta.env.BASE_URL}exercise-images/${image.file}` : undefined;
-};
 const cardLink = (id: string) => `/tabs/history/exercise/${encodeURIComponent(id)}`;
 
 const sessions = computed(() => [...session.history.value].reverse());
@@ -78,10 +68,6 @@ const records = computed(() => recordsBySession(session.realHistory.value));
 const isRecord = (sessionId: string, exerciseId: string) =>
   records.value.get(sessionId)?.has(exerciseId) === true;
 
-const formatDate = (date: string, options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat(locale.value, { ...options, timeZone: 'UTC' }).format(
-    new Date(`${date}T00:00:00Z`),
-  );
 const dateLabel = (date: string) =>
   formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -100,10 +86,7 @@ const months = computed(() => {
   return groups;
 });
 
-const nameOf = (id: string) => {
-  const e = session.entryOf(id)?.exercise;
-  return e ? (locale.value.startsWith('fr') ? e.name : e.nameEn) : id;
-};
+const { nameOf } = useExerciseName();
 
 type LoggedSet = { exerciseId: string; loadKg: number; reps: number; warmup?: boolean };
 
@@ -166,10 +149,7 @@ const workSets = (sets: readonly LoggedSet[]) => sets.filter((set) => !set.warmu
                   "
                 >
                   <div class="head">
-                    <div class="date" aria-hidden="true">
-                      <span class="weekday">{{ formatDate(s.date, { weekday: 'short' }) }}</span>
-                      <span class="number">{{ formatDate(s.date, { day: 'numeric' }) }}</span>
-                    </div>
+                    <DayTile :date="s.date" />
                     <div class="title">
                       <h3>{{ templateLabel(s.templateId) }}</h3>
                       <p class="figures">
@@ -269,26 +249,8 @@ const workSets = (sets: readonly LoggedSet[]) => sets.filter((set) => !set.warmu
   gap: 12px;
 }
 .date {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
   background: rgba(var(--ion-color-primary-rgb), 0.12);
   color: var(--ion-color-primary);
-  line-height: 1.05;
-}
-.weekday {
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-transform: capitalize;
-}
-.number {
-  font-size: 1.15rem;
-  font-weight: 800;
 }
 .title {
   flex: 1;

@@ -1,27 +1,9 @@
 <script setup lang="ts">
+import { useExerciseName } from '@/ui/useExerciseName';
 import NoteField from '@/ui/NoteField.vue';
 import { useRirText } from '@/ui/session/useRirText';
 import { useTemplateName } from '@/ui/useTemplateName';
-import {
-  IonBackButton,
-  IonButton,
-  IonButtons,
-  IonCard,
-  IonCardContent,
-  IonCardHeader,
-  IonCardTitle,
-  IonContent,
-  IonHeader,
-  IonInput,
-  IonPage,
-  IonSelect,
-  IonSelectOption,
-  IonToggle,
-  IonTitle,
-  IonToolbar,
-  onIonViewDidLeave,
-  useIonRouter,
-} from '@ionic/vue';
+import { onIonViewDidLeave, useIonRouter } from '@ionic/vue';
 import { Plus, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -35,7 +17,7 @@ import {
   updateSet,
   type StoredSet,
 } from '@/data/repositories/sessionRepository';
-import { illustrationFor } from '@/data/catalog/exerciseImages';
+import { thumbnailOf } from '@/data/catalog/exerciseImages';
 import { restClock, restsTaken } from '@/domain/restTaken';
 import type { Difficulty } from '@/domain/types';
 import { useSettings } from '@/ui/useSettings';
@@ -51,7 +33,7 @@ import { todayIso } from '@/ui/today';
 const props = defineProps<{ id: string }>();
 const DIFFICULTIES: readonly Difficulty[] = ['easy', 'ok', 'hard', 'fail'];
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const rirText = useRirText();
 const templateLabel = useTemplateName();
 const session = useSession();
@@ -74,15 +56,8 @@ async function removeCardio(): Promise<void> {
   if (cardioEditing.value) await cardio.remove(cardioEditing.value.id);
   cardioOpen.value = false;
 }
-const nameOf = (id: string) => {
-  const e = session.entryOf(id)?.exercise;
-  return e ? (locale.value.startsWith('fr') ? e.name : e.nameEn) : id;
-};
+const { nameOf } = useExerciseName();
 
-const thumbnailOf = (id: string) => {
-  const image = illustrationFor(id)?.images[0];
-  return image ? `${import.meta.env.BASE_URL}exercise-images/${image.file}` : undefined;
-};
 const cardLink = (id: string) => `/tabs/history/exercise/${encodeURIComponent(id)}`;
 
 const { settings } = useSettings();
@@ -324,7 +299,7 @@ async function remove() {
             <ion-card-title>{{ t('cardio.title') }}</ion-card-title>
           </ion-card-header>
           <ion-card-content>
-            <ul class="cardio-list">
+            <ul class="cardio-list plain-list">
               <li v-for="entry in cardioLogs" :key="entry.id">
                 <button
                   type="button"
@@ -428,11 +403,6 @@ async function remove() {
   width: 100%;
   height: 100%;
   object-fit: contain;
-}
-.cardio-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .cardio-entry {
   display: flex;

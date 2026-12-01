@@ -1,20 +1,6 @@
 <script setup lang="ts">
-import {
-  IonBackButton,
-  IonButton,
-  IonButtons,
-  IonCard,
-  IonCardContent,
-  IonCardHeader,
-  IonCardSubtitle,
-  IonCardTitle,
-  IonContent,
-  IonHeader,
-  IonPage,
-  IonTitle,
-  IonToolbar,
-  useIonRouter,
-} from '@ionic/vue';
+import { useExerciseName } from '@/ui/useExerciseName';
+import { useIonRouter } from '@ionic/vue';
 import { useI18n } from 'vue-i18n';
 import { PRESET_MODELS } from '@/data/content/presetSessions';
 import { ORDER_SOURCE_IDS, sourceById } from '@/data/content/sources';
@@ -29,17 +15,14 @@ import { updateSettings, useSettings } from '@/ui/useSettings';
 import ExerciseRow from '@/ui/ExerciseRow.vue';
 import { useSession } from '@/ui/session/useSession';
 
-const { t, n, locale } = useI18n();
+const { t, n } = useI18n();
 const router = useIonRouter();
 const session = useSession();
 const { settings } = useSettings();
 
 const sources = ORDER_SOURCE_IDS.map(sourceById).filter((s) => s !== undefined);
 
-const nameOf = (id: string) => {
-  const e = session.entryOf(id)?.exercise;
-  return e ? (locale.value.startsWith('fr') ? e.name : e.nameEn) : id;
-};
+const { nameOf } = useExerciseName();
 
 function lines(preset: PresetSession) {
   return resolvePreset(preset, {

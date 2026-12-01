@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { useExerciseName } from '@/ui/useExerciseName';
 import { useTemplateName } from '@/ui/useTemplateName';
-import { IonButton, IonInput, IonItem, IonLabel, IonListHeader } from '@ionic/vue';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { openAppDatabase } from '@/data/appDatabase';
@@ -82,13 +82,10 @@ const exportCsv = guarded(async (): Promise<void> => {
   await shareOrDownload(`trainerr-series-${todayIso()}.csv`, content, t('data.exportCsv'));
 });
 
+const { nameOf } = useExerciseName();
 const shareWithCoach = guarded(async (): Promise<void> => {
   const s = settings.value;
   if (!s) return;
-  const nameOf = (id: string) => {
-    const e = session.entryOf(id)?.exercise;
-    return e ? (locale.value.startsWith('fr') ? e.name : e.nameEn) : id;
-  };
   const html = buildCoachReport({
     generatedOn: todayIso(),
     program: [
