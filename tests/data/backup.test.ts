@@ -3,6 +3,7 @@ import { buildCatalog } from '@/data/catalog/catalog';
 import {
   deleteAllUserData,
   exportBackup,
+  exportProgress,
   exportSetsCsv,
   importBackup,
 } from '@/data/repositories/backupRepository';
@@ -13,6 +14,7 @@ import {
   ensureDefaultGym,
   setFavorite,
   setLoadSteps,
+  setPlatePhoto,
 } from '@/data/repositories/gymRepository';
 import {
   addSet,
@@ -130,5 +132,77 @@ describe('backup', () => {
       '2026-10-24,pushA,Butterfly,Écarté à la machine,52,12,ok,0,0,1,,,',
       '2026-10-24,pushA,Butterfly,Écarté à la machine,52,11,ok,0,0,1,,,',
     ]);
+  });
+});
+
+describe('progression backup (Google backup)', () => {
+  beforeEach(async () => {
+    await setPlatePhoto(db, DEFAULT_GYM_ID, 'Butterfly', 'data:image/jpeg;base64,PLATE');
+    await addMeasurement(db, {
+      date: '2026-10-25',
+      measurements: {},
+      photo: 'data:image/jpeg;base64,BODY',
+      pose: 'front',
+    });
+    await saveSettings(db, {
+      ...DEFAULT_SETTINGS,
+      model: 'ppl',
+      onboarded: true,
+      discomforts: [{ date: '2026-10-24', zone: 'knee' }],
+      serverUrl: 'https://example.org',
+      account: { name: 'Léa', token: 'secret-token' },
+    });
+  });
+
+  it('never holds a photo, a weighing, a measurement, a discomfort or the account', async () => {
+    const text = JSON.stringify(await exportProgress(db));
+    expect(text).not.toContain('BODY');
+    expect(text).not.toContain('PLATE');
+    expect(text).not.toContain('72.5');
+    expect(text).not.toContain('knee');
+    expect(text).not.toContain('secret-token');
+    expect(text).not.toContain('example.org');
+    expect(text).not.toContain('body_measurement');
+  });
+
+  it('keeps the sessions, the sets and the settings', async () => {
+    const progress = await exportProgress(db);
+    expect(progress.scope).toBe('progress');
+    expect(progress.tables['set_log']).toHaveLength(2);
+    expect(JSON.parse(progress.meta['settings'] ?? '{}')).toMatchObject({ model: 'ppl' });
+  });
+
+  it('restores the progression on a new phone', async () => {
+    const progress = JSON.parse(JSON.stringify(await exportProgress(db)));
+    const other = await freshDb();
+    await importBackup(other, progress);
+    expect((await listDoneSessions(other))[0]?.sets).toHaveLength(2);
+    expect(await getSettings(other)).toMatchObject({ model: 'ppl', onboarded: true });
+  });
+
+  it('keeps the body data already on the phone when restored', async () => {
+    const progress = JSON.parse(JSON.stringify(await exportProgress(db)));
+    await importBackup(db, progress);
+    expect(await listMeasurements(db)).toHaveLength(2);
+    expect((await listDoneSessions(db))[0]?.sets).toHaveLength(2);
+  });
+});
+
+describe('a malformed backup file', () => {
+  it.each([
+    ['no tables', { app: 'trainerr', schemaVersion: 1 }],
+    ['tables set to null', { app: 'trainerr', schemaVersion: 1, tables: null, meta: {} }],
+    ['meta set to null', { app: 'trainerr', schemaVersion: 1, tables: {}, meta: null }],
+  ])('is refused as invalid (%s), without touching the data', async (_case, file) => {
+    await expect(importBackup(db, file as never)).rejects.toMatchObject({
+      code: 'invalidBackup',
+    });
+    expect(await listMeasurements(db)).toHaveLength(1);
+  });
+
+  it('is accepted without meta', async () => {
+    const { meta: _meta, ...rest } = await exportBackup(db);
+    await importBackup(db, rest as never);
+    expect((await listDoneSessions(db))[0]?.sets).toHaveLength(2);
   });
 });

@@ -11,8 +11,9 @@ import {
   IonToolbar,
   useIonRouter,
 } from '@ionic/vue';
-import { computed, onUnmounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import type { Backup } from '@/data/repositories/backupRepository';
 import { DEFAULT_SETTINGS, type Settings } from '@/data/repositories/settingsRepository';
 import type { PauseLength } from '@/domain/comeback';
 import type { ProtectedZone } from '@/domain/muscles';
@@ -31,10 +32,11 @@ import AvailabilityGrid from '@/ui/AvailabilityGrid.vue';
 import { useTemplateName } from '@/ui/useTemplateName';
 import { askNotificationPermission, rescheduleNotifications } from '@/ui/notifications';
 import { useSession } from '@/ui/session/useSession';
+import { restoreProgress, savedProgress } from '@/ui/progressBackup';
 import { updateSettings } from '@/ui/useSettings';
 import { todayIso } from '@/ui/today';
 
-const { t, n } = useI18n();
+const { t, n, locale } = useI18n();
 const templateLabel = useTemplateName();
 const router = useIonRouter();
 const session = useSession();
@@ -42,6 +44,14 @@ const session = useSession();
 // Questions 1 to 7, then the notifications screen.
 const STEPS = 8;
 const step = ref(0);
+
+/** New phone: the progression Android brought back from the Google backup. */
+const restorable = ref<Backup>();
+onMounted(async () => (restorable.value = await savedProgress()));
+async function restore(backup: Backup): Promise<void> {
+  await restoreProgress(backup);
+  window.location.reload();
+}
 
 const goal = ref<Goal>('hypertrophy');
 const sessionsPerWeek = ref(4);
@@ -190,6 +200,22 @@ async function skip(): Promise<void> {
 
     <ion-content class="ion-padding">
       <section v-if="step === 0">
+        <div v-if="restorable" class="restore" role="region" :aria-label="t('googleBackup.found')">
+          <h2>{{ t('googleBackup.found') }}</h2>
+          <p>
+            {{
+              t('googleBackup.foundHelp', {
+                date: new Date(restorable.exportedAt).toLocaleDateString(locale),
+              })
+            }}
+          </p>
+          <ion-button expand="block" @click="restore(restorable)">
+            {{ t('googleBackup.restore') }}
+          </ion-button>
+          <ion-button expand="block" fill="clear" @click="restorable = undefined">
+            {{ t('googleBackup.fresh') }}
+          </ion-button>
+        </div>
         <h1>{{ t('onboarding.goal.question') }}</h1>
         <div class="choices">
           <ion-button
@@ -412,6 +438,12 @@ async function skip(): Promise<void> {
 </template>
 
 <style scoped>
+.restore {
+  margin-block-end: 24px;
+  padding: 12px;
+  border-radius: var(--tr-radius-m);
+  background: var(--tr-surface-2);
+}
 h1 {
   margin-block: 8px 16px;
   font-size: 1.8rem;

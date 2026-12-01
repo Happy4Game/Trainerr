@@ -924,7 +924,7 @@
     },
     "gallery": {
       "title": "Mes photos",
-      "privacy": "Tes photos restent dans l'appli, sur ton téléphone : rien n'est envoyé sur internet. Elles sont aussi dans ta sauvegarde, garde ce fichier pour toi.",
+      "privacy": "Tes photos restent dans l'appli, sur ton téléphone : rien n'est envoyé sur internet, ni vers Google Photos ni vers la sauvegarde Google. Elles ne sortent que dans le fichier de sauvegarde que tu exportes toi-même : garde-le pour toi.",
       "take": "Prendre une photo",
       "import": "Importer",
       "tip": "Pour bien comparer : même lumière, même endroit, même pose, idéalement le matin à jeun.",
@@ -949,13 +949,7 @@
       "delete": "Supprimer cette photo",
       "deleteConfirm": "Oui, supprimer définitivement",
       "link": "Ma galerie ({count} photo) | Ma galerie ({count} photos)",
-      "linkEmpty": "Ouvrir ma galerie",
-      "inPhone": "Voir aussi mes photos dans l'appli Photos du téléphone",
-      "inPhoneHelp": "Une copie de chaque photo va dans l'album « Trainerr » de la galerie. Désactivé, les copies sont retirées et tes photos ne sont que dans Trainerr.",
-      "inPhoneOn": "Tes photos sont dans l'appli et une copie est dans l'album « Trainerr » de ta galerie. Rien n'est envoyé sur internet par Trainerr, mais une appli de sauvegarde (Google Photos…) peut les synchroniser.",
-      "copied": "{count} photo copiée dans l'album Trainerr. | {count} photos copiées dans l'album Trainerr.",
-      "removed": "Les copies ont été retirées de la galerie.",
-      "left": "{count} copie n'a pas pu être retirée (faite avant une réinstallation) : supprime-la dans l'appli Photos. | {count} copies n'ont pas pu être retirées (faites avant une réinstallation) : supprime-les dans l'appli Photos."
+      "linkEmpty": "Ouvrir ma galerie"
     },
     "camera": {
       "title": "Prendre une photo",
@@ -1307,7 +1301,8 @@
       "failureAndRest": "Échec moins punitif, repos visible",
       "rirRest": "Une seule validation, comme avec un coach",
       "autoFinish": "Séance clôturée toute seule",
-      "photoPoses": "Photos : poses guidées et galerie"
+      "photoPoses": "Photos : poses guidées et galerie",
+      "privacyDecember": "Vie privée : tes photos restent chez toi"
     },
     "items": {
       "mascotCheers": "Une mascotte vient te féliciter quand tu finis une séance, bats un record, lances ta 1re série ou passes la moitié de la séance, avec des confettis en fin de séance. Elle sort de derrière la barre du bas, sans jamais la cacher.",
@@ -1437,7 +1432,10 @@
       "doubleTap": "Un double appui sur « Série faite », « Commencer » ou « Terminer » n'enregistre plus la série ou la séance deux fois.",
       "makeUpSession": "Planning : rattraper une séance manquée un autre jour ne fait plus disparaître une séance plus tard dans la semaine.",
       "crowdedBanner": "Salle bondée : le bandeau s'affiche de nouveau, et son bouton remplace vraiment la machine prise pour le reste de la séance.",
-      "zeroRepRecord": "Une tentative ratée à 0 répétition n'est plus comptée comme un record."
+      "zeroRepRecord": "Une tentative ratée à 0 répétition n'est plus comptée comme un record.",
+      "googleBackup": "Sur Android, tu peux sauvegarder ta progression (séances, charges, programme) sur ton compte Google, chiffrée avec le verrouillage du téléphone. Seul toi y as accès. Désactivé tant que tu n'as pas dit oui.",
+      "photosStay": "Tes photos, pesées et mensurations ne vont jamais dans la sauvegarde Google ni dans Google Photos.",
+      "galleryCopiesRemoved": "L'option « Voir mes photos dans l'appli Photos » disparaît : les copies déjà dans l'album Trainerr sont retirées."
     }
   },
   "data": {
@@ -2222,5 +2220,18 @@
       "restDay": "Jour de repos : tes muscles grandissent maintenant.",
       "done": "Séance faite aujourd'hui, bravo !"
     }
+  },
+  "googleBackup": {
+    "title": "Sauvegarde Google",
+    "question": "Sauvegarder ta progression sur ton compte Google ?",
+    "explain": "Tes séances, tes charges et ton programme vont dans la sauvegarde Android de ton compte Google, chiffrée avec le verrouillage de ton téléphone. Seul toi, connecté à ton compte Google, peux y accéder : le développeur de Trainerr n'y a jamais accès. Tes photos, pesées et mensurations ne sont jamais sauvegardées.",
+    "when": "Android sauvegarde environ une fois par jour, quand le téléphone charge en Wi-Fi, si la sauvegarde est activée dans les réglages du téléphone et qu'un verrouillage d'écran est défini.",
+    "yes": "Oui, sauvegarder",
+    "no": "Non merci",
+    "toggle": "Sauvegarder ma progression sur Google",
+    "found": "Ta progression est de retour",
+    "foundHelp": "Une sauvegarde Google de ta progression du {date} est sur ce téléphone. Tes photos n'y sont pas : elles ne quittent jamais ton ancien téléphone.",
+    "restore": "Reprendre ma progression",
+    "fresh": "Repartir de zéro"
   }
 }

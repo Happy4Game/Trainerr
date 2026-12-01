@@ -85,5 +85,19 @@ Le logo est l'haltère de [Lucide](https://lucide.dev/license) (ISC) en blanc su
 ## Bon à savoir
 
 - **Permissions** : Internet (serveur optionnel des défis et conseils, recherche de mises à jour), notifications et alarmes exactes (rappels, notification de séance et fin du repos), installation de paquets (mises à jour, toujours confirmées par Android). Le module SQLite déclare aussi la biométrie, utilisée seulement si on chiffre la base.
-- **Données** : la base SQLite native reste dans le stockage privé de l'appli. Une désinstallation l'efface : pense à l'export ou à la sauvegarde chiffrée (Réglages → Mes données).
+- **Données** : la base SQLite native reste dans le stockage privé de l'appli. Une désinstallation l'efface : pense à la sauvegarde Google, à l'export ou à la sauvegarde chiffrée (Réglages → Mes données).
+- **Partage de fichiers** (`res/xml/file_paths.xml`) : le FileProvider n'ouvre que trois dossiers, les exports (`cache/exports`), la mise à jour téléchargée (`cache/updates`) et les photos que l'appareil photo prend pour le sélecteur de fichiers (`Pictures` du stockage de l'appli, vidé à chaque lancement).
+
+## Sauvegarde Google
+
+La [sauvegarde automatique d'Android](https://developer.android.com/identity/data/autobackup) copie une fois par jour environ certains fichiers de l'appli dans le Google Drive de l'utilisateur, quand le téléphone charge en Wi-Fi. Trainerr la limite à **un seul fichier**, `files/backup/progression.json` :
+
+- `res/xml/data_extraction_rules.xml` (Android 12 et plus) et `res/xml/backup_rules.xml` (Android 11 et moins) n'incluent que ce fichier. Avec un `<include>`, Android ne sauvegarde rien d'autre, donc jamais la base (photos, pesées, mensurations).
+- `disableIfNoEncryptionCapabilities="true"` (Android 12+) et `requireFlags="clientSideEncryption"` (Android 9 à 11) : rien ne part si le téléphone ne peut pas chiffrer de bout en bout (il faut un verrouillage d'écran). Google ne peut pas lire la sauvegarde, le développeur non plus.
+- L'appli n'écrit le fichier que si l'utilisateur a dit oui (carte sur Aujourd'hui, interrupteur dans Réglages), et le supprime sinon. Il contient la progression seulement (`exportProgress`) : séances, séries, cardio, charges, planning et réglages, sans photo de plaque, ni pesée, ni gêne. Il est réécrit au lancement et quand l'appli passe en arrière-plan.
+- Sur un nouveau téléphone, Android remet le fichier à l'installation ; le questionnaire de départ propose alors de reprendre la progression.
+- Limite : 25 Mo par appli. La progression seule pèse quelques centaines de Ko.
+
+Ne jamais élargir ces règles (voir AGENTS.md).
+
 - **Serveur optionnel** : depuis l'appli Android, l'origine est `https://localhost` ; elle fait partie des origines autorisées par défaut du serveur ([server/README.md](../server/README.md)), qui doit être en HTTPS.

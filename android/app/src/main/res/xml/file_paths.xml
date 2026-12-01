@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Folders other apps may read through a content:// link, and nothing else:
+  the files shared from the app (exports), the downloaded update, and the photos
+  the camera takes for the file picker (Capacitor's BridgeWebChromeClient writes
+  them in getExternalFilesDir(Pictures)).
+  https://developer.android.com/reference/androidx/core/content/FileProvider
+-->
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
-    <external-path name="my_images" path="." />
-    <cache-path name="my_cache_images" path="." />
+    <cache-path name="exports" path="exports/" />
+    <cache-path name="updates" path="updates/" />
+    <external-files-path name="camera" path="Pictures/" />
 </paths>

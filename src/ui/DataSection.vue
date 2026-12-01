@@ -23,6 +23,7 @@ import { AppError } from '@/domain/appError';
 import { errorText } from '@/ui/errorText';
 import ImportCsv from '@/ui/ImportCsv.vue';
 import { useSession } from '@/ui/session/useSession';
+import { deleteProgressFile } from '@/ui/progressBackup';
 import { shareOrDownload } from '@/ui/shareFile';
 import { useSettings } from '@/ui/useSettings';
 import { useUnits } from '@/ui/useUnits';
@@ -163,6 +164,7 @@ async function unlock(): Promise<void> {
 async function deleteAll(): Promise<void> {
   const { db } = await openAppDatabase();
   await deleteAllUserData(db);
+  await deleteProgressFile();
   window.location.reload();
 }
 </script>

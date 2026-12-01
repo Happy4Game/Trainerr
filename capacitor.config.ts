@@ -6,6 +6,8 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   plugins: {
     CapacitorSQLite: {
+      // iOS: in Library, which the Files app never shows (Documents would be shared with it).
+      iosDatabaseLocation: 'Library/CapacitorDatabase',
       androidIsEncryption: false,
     },
   },
