@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   beatsRecord,
+  countsForRecords,
   missingSetsThisWeek,
   neglectedMuscles,
   personalRecords,
@@ -181,5 +182,36 @@ describe('record beaten live', () => {
     expect(beatsRecord({ loadKg: 120, reps: 5, warmup: true }, record)).toBe(false);
     expect(beatsRecord({ loadKg: 120, reps: 5, completeReps: false }, record)).toBe(false);
     expect(beatsRecord({ loadKg: 120, reps: 5 }, undefined)).toBe(false);
+  });
+
+  it('never counts a failed attempt at 0 reps, however heavy', () => {
+    expect(beatsRecord({ loadKg: 110, reps: 0 }, record)).toBe(false);
+  });
+});
+
+describe('a failed attempt at 0 reps', () => {
+  it('is never kept as the best load', () => {
+    const sessions: SessionLog[] = [
+      {
+        id: 's1',
+        date: '2026-11-02',
+        templateId: 'legsA',
+        sets: [
+          { exerciseId: 'leg-press', loadKg: 90, reps: 10, difficulty: 'ok' },
+          { exerciseId: 'leg-press', loadKg: 110, reps: 0, difficulty: 'fail' },
+        ],
+      },
+    ];
+    expect(personalRecords(sessions).get('leg-press')?.bestLoad).toMatchObject({
+      loadKg: 90,
+      reps: 10,
+    });
+  });
+
+  it('is told apart by countsForRecords', () => {
+    expect(countsForRecords({ reps: 0 })).toBe(false);
+    expect(countsForRecords({ reps: 0.5 })).toBe(true);
+    expect(countsForRecords({ reps: 8, warmup: true })).toBe(false);
+    expect(countsForRecords({ reps: 8, completeReps: false })).toBe(false);
   });
 });

@@ -99,7 +99,8 @@ export function parseWeightsCsv(text: string): ImportedWeighing[] {
   if (detectFormat(h) !== 'weights') throw new AppError('csvUnknownWeights');
   const date = dateColumn(h);
   const weight = weightColumn(h);
-  const factor = /\b(lb|lbs|pounds?)\b/.test(h[weight] ?? '') ? LB_TO_KG : 1;
+  // Not \b: in "weight_lb" the underscore counts as a letter of the word.
+  const factor = /(^|[^a-z])(lb|lbs|pounds?)([^a-z]|$)/.test(h[weight] ?? '') ? LB_TO_KG : 1;
   const byDay = new Map<IsoDate, number>();
   for (const row of rows) {
     const day = toIsoDate(row[date] ?? '') ?? frenchDate(row[date] ?? '');
@@ -143,12 +144,14 @@ export function parseLoadsCsv(text: string): ImportedLoad[] {
   for (const row of rows) {
     const exerciseName = (row[name as number] ?? '').trim();
     const repCount = number(row[reps as number]);
-    if (!exerciseName || repCount <= 0) continue;
+    // A blank load is not 0 kg: it would make a "usual load" nobody lifted.
+    const loadCell = (row[load as number] ?? '').trim();
+    if (!exerciseName || repCount <= 0 || loadCell === '') continue;
     const day = date === -1 ? undefined : toIsoDate(row[date as number] ?? '');
     loads.delete(exerciseName);
     loads.set(exerciseName, {
       exerciseName,
-      loadKg: number(row[load as number]),
+      loadKg: number(loadCell),
       reps: repCount,
       ...(day ? { date: day } : {}),
     });

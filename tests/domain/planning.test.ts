@@ -94,6 +94,24 @@ describe('the week as it goes', () => {
     expect(plan.unplaced).toBe(0);
   });
 
+  it('a missed session made up on another day does not cost a later session', () => {
+    // Monday missed, made up on Tuesday: Wednesday and Friday stay planned.
+    const plan = three({
+      fromDate: addDays(monday, 2),
+      doneDates: [addDays(monday, 1)],
+      lastDoneTemplateId: 'pushA',
+    });
+    expect(plan.sessions.map((s) => s.date)).toEqual([second, third]);
+    expect(plan.closedSlots).toEqual([]);
+    expect(plan.unplaced).toBe(0);
+  });
+
+  it('a missed session not made up still closes its slot', () => {
+    const plan = three({ fromDate: addDays(monday, 2) });
+    expect(plan.closedSlots.map((s) => s.date)).toEqual([monday]);
+    expect(plan.sessions.map((s) => s.date)).toEqual([second, third]);
+  });
+
   it('can start from the session chosen by the user', () => {
     expect(three({ nextTemplateId: 'legsA' }).sessions.map((s) => s.templateId)).toEqual([
       'legsA',

@@ -147,7 +147,7 @@ export function personalRecords(sessions: readonly SessionLog[]): Map<string, Pe
   const records = new Map<string, PersonalRecord>();
   for (const session of sortByDate(sessions)) {
     for (const set of session.sets) {
-      if (set.warmup || set.completeReps === false) continue;
+      if (!countsForRecords(set)) continue;
       const previous = records.get(set.exerciseId);
       const heavier =
         !previous ||
@@ -182,7 +182,7 @@ export function recordsBySession(sessions: readonly SessionLog[]): Map<string, S
   for (const session of sortByDate(sessions)) {
     const today = new Map<string, Top>();
     for (const set of session.sets) {
-      if (set.warmup || set.completeReps === false) continue;
+      if (!countsForRecords(set)) continue;
       if (beats(set, today.get(set.exerciseId))) today.set(set.exerciseId, set);
     }
     const beaten = new Set<string>();
@@ -221,11 +221,23 @@ export function monthSummary(
  * heavier load, or the same load for more reps. Warm-up and incomplete sets
  * never count. No record yet: nothing to beat.
  */
+/**
+ * A set that can be a record: a work set, all its reps done, and at least one
+ * rep. A failed attempt at 0 reps is not a record, however heavy.
+ */
+export function countsForRecords(set: {
+  reps: number;
+  warmup?: boolean;
+  completeReps?: boolean;
+}): boolean {
+  return !set.warmup && set.completeReps !== false && set.reps > 0;
+}
+
 export function beatsRecord(
   set: { loadKg: number; reps: number; warmup?: boolean; completeReps?: boolean },
   record: PersonalRecord | undefined,
 ): boolean {
-  if (!record || set.warmup || set.completeReps === false) return false;
+  if (!record || !countsForRecords(set)) return false;
   const best = record.bestLoad;
   return set.loadKg > best.loadKg || (set.loadKg === best.loadKg && set.reps > best.reps);
 }

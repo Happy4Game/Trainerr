@@ -116,6 +116,11 @@ Tirage vertical,47.5,8,2026-10-22`;
     ]);
   });
 
+  it('skips a line whose load is blank, but keeps an explicit 0 kg', () => {
+    const csv = 'exercise,load_kg,reps\nTraction,,8\nPompes,0,15\n';
+    expect(parseLoadsCsv(csv)).toEqual([{ exerciseName: 'Pompes', loadKg: 0, reps: 15 }]);
+  });
+
   it('refuses a file without loads', () => {
     expect(() => parseLoadsCsv('foo,bar\n1,2')).toThrow(
       expect.objectContaining({ code: 'csvUnknownLoads' }),
@@ -146,6 +151,21 @@ describe('import of body weighings', () => {
   it('converts pounds and skips what cannot be a body weight', () => {
     const csv = 'date,body weight (lb)\n2026-10-24,172.8\n2026-10-25,\n2026-10-26,1728\nhier,170\n';
     expect(parseWeightsCsv(csv)).toEqual([{ date: '2026-10-24', weightKg: 78.4 }]);
+  });
+
+  it.each(['weight_lb', 'weight_lbs', 'poids (lbs)', 'weight-pounds', 'body weight lb'])(
+    'converts pounds when the column is named %s',
+    (column) => {
+      expect(parseWeightsCsv(`date,${column}\n2026-11-01,180\n`)).toEqual([
+        { date: '2026-11-01', weightKg: 81.6 },
+      ]);
+    },
+  );
+
+  it('keeps kilograms when the column only contains the letters lb inside a word', () => {
+    expect(parseWeightsCsv('date,weight_kg\n2026-11-01,80\n')).toEqual([
+      { date: '2026-11-01', weightKg: 80 },
+    ]);
   });
 
   it('does not take a session export for weighings', () => {

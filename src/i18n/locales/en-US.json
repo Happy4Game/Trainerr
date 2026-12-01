@@ -1266,6 +1266,7 @@
     "title": "What's new",
     "help": "What changed in each update",
     "titles": {
+      "fixesDecember": "Important fixes",
       "mascot": "A mascot and a lively look",
       "smoothMotion": "A smoother app",
       "warmupRest": "Warm-up: the rest starts too",
@@ -1429,7 +1430,14 @@
       "ownWarmupSkip": "Warm-up proposed by the app: “Skip this set” skips only the set shown, “Skip the warm-up” skips the whole warm-up of the machine, even after closing the app.",
       "cameraLoading": "While the camera opens, a tidy screen shows the pose to take, instead of a black or grey frame.",
       "poseGuides": "Five poses to hold (front, side, back, front biceps, back biceps), each with its outline over the camera and how to stand.",
-      "photosInGallery": "On Android 10 and later, you choose whether your photos also show in the phone's Photos app (Trainerr album). Off by default."
+      "photosInGallery": "On Android 10 and later, you choose whether your photos also show in the phone's Photos app (Trainerr album). Off by default.",
+      "bicepsPhotos": "Photos in the front biceps and back biceps poses are now saved: before, they were lost without a message.",
+      "tiredEverySet": "\"Not in shape\": the load no longer goes up at any set of the session, not only the first one.",
+      "poundsCsv": "Weigh-in import: a column named like \"weight_lb\" is read in pounds, then converted to kilograms.",
+      "doubleTap": "A double tap on \"Set done\", \"Start\" or \"Finish\" no longer saves the set or the session twice.",
+      "makeUpSession": "Planning: making up a missed session on another day no longer removes a later session of the week.",
+      "crowdedBanner": "Crowded gym: the banner shows again, and its button really replaces the taken machine for the rest of the session.",
+      "zeroRepRecord": "A failed attempt at 0 reps no longer counts as a record."
     }
   },
   "data": {

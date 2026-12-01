@@ -51,7 +51,13 @@ import {
 } from '@/domain/busyMachine';
 import { defaultStepsFor, withAddOns } from '@/domain/loadSteps';
 import { dueTemplate } from '@/domain/planning';
-import { nextSetProposal, REST_SECONDS, repRangeFor, startingProposal } from '@/domain/progression';
+import {
+  capForTiredDay,
+  nextSetProposal,
+  REST_SECONDS,
+  repRangeFor,
+  startingProposal,
+} from '@/domain/progression';
 import {
   buildSession,
   withCarryOver,
@@ -99,6 +105,7 @@ import {
   withoutSet,
 } from '@/domain/sessionEdit';
 import { presetSession } from '@/data/content/presetSessions';
+import { oneAtATime } from '@/ui/oneAtATime';
 import {
   assistedScale,
   bodyWeightOn,
@@ -389,8 +396,10 @@ function proposalFor(exerciseId: string): Proposal | undefined {
   const last = workSetsInSession(exerciseId).at(-1);
   if (last) {
     const p = nextSetProposal({ set: toRealSet(scale, last), range, steps, isLastSet: false });
+    const loadKg = toMachine(p.loadKg);
     return {
-      loadKg: toMachine(p.loadKg),
+      // Not in shape: no increase from the second set on either.
+      loadKg: tired() ? noHigherThanLastTime(exerciseId, loadKg) : loadKg,
       targetReps: p.targetReps,
       reason: p.reason,
       reminders: p.reminders,
@@ -428,11 +437,11 @@ const tired = () => active.value?.plan.tired ?? tiredToday.value;
 
 /** Not in shape: last time's load at most (on a help machine, at least last time's help). */
 function noHigherThanLastTime(exerciseId: string, loadKg: number): number {
-  const last = lastTimeSets(exerciseId).map((s) => s.loadKg);
-  if (last.length === 0) return loadKg;
-  return entryOf(exerciseId)?.exercise.assisted
-    ? Math.max(loadKg, Math.min(...last))
-    : Math.min(loadKg, Math.max(...last));
+  return capForTiredDay({
+    loadKg,
+    lastTimeLoadsKg: lastTimeSets(exerciseId).map((s) => s.loadKg),
+    assisted: Boolean(entryOf(exerciseId)?.exercise.assisted),
+  });
 }
 
 /**
@@ -645,7 +654,7 @@ async function setGuidedWarmup(change: { step?: number; done?: boolean; skipped?
 /** Ready-made session: its exercises in order, with their sets, reps and rests. */
 async function startPreset(presetId: string): Promise<void> {
   const preset = presetSession(presetId);
-  if (!preset || !settings.value) return;
+  if (!preset || !settings.value || active.value) return;
   const lines = resolvePreset(preset, {
     isFavorite: (id) => entryOf(id)?.favorite === true,
     exists: (id) => entryOf(id) !== undefined,
@@ -689,6 +698,8 @@ async function start(
     supersets?: boolean;
   } = {},
 ): Promise<void> {
+  // Never a second session over the one in progress.
+  if (active.value) return;
   // A custom session: the exercises chosen by the user, in their order.
   const custom = options.custom
     ? (await loadSettings()).customSessions?.find((c) => c.id === options.custom)
@@ -1411,6 +1422,16 @@ function closeSummary(): void {
   phase.value = 'idle';
 }
 
+/**
+ * A double tap must not store a set, a session or its end twice: one of these
+ * actions at a time (the second tap does nothing).
+ */
+const oneSessionWrite = oneAtATime();
+const startOnce = oneSessionWrite(start);
+const startPresetOnce = oneSessionWrite(startPreset);
+const logSetOnce = oneSessionWrite(logSet);
+const finishOnce = oneSessionWrite(finish);
+
 export function useSession() {
   if (phase.value === 'loading') void load();
   return {
@@ -1477,11 +1498,11 @@ export function useSession() {
     setsInSession,
     workSetsInSession,
     alternatives,
-    start,
-    startPreset,
+    start: startOnce,
+    startPreset: startPresetOnce,
     /** Ready-made session line: seconds held, or reps per leg. */
     planned: (id: string) => active.value?.plan.exercises.find((e) => e.exerciseId === id),
-    logSet,
+    logSet: logSetOnce,
     restPreview,
     undoLastSet,
     editSessionSet,
@@ -1531,7 +1552,7 @@ export function useSession() {
       await updatePlan({ ...active.value.plan, cardio: skipped ? { ...rest, skipped } : rest });
     },
     removeExercises,
-    finish,
+    finish: finishOnce,
     adoptMachines,
     closeSummary,
     references,

@@ -138,11 +138,16 @@ export function planWeek(input: PlanningInput): {
     (_, i) => input.rotation[(first + i) % input.rotation.length] as SessionTemplate,
   );
 
+  // A session done on another day makes up for a missed one: that missed day
+  // no longer takes a place in the week (otherwise it would count twice).
+  let makeUps = doneElsewhere;
   const assigned = new Map<Weekday, SessionTemplate | 'closed'>();
   for (const weekday of [...preferred, ...fallback]) {
     if (assigned.size >= target) break;
     if (closed(weekday)) {
-      if (preferred.includes(weekday)) assigned.set(weekday, 'closed');
+      const missed = !done.includes(dateOf(weekday));
+      if (preferred.includes(weekday) && missed && makeUps > 0) makeUps -= 1;
+      else if (preferred.includes(weekday)) assigned.set(weekday, 'closed');
       continue;
     }
     const index = queue.findIndex((t) => !conflictsWithSport(t, weekday, input.otherSports));
