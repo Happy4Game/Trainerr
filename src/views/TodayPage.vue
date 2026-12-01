@@ -25,8 +25,8 @@ import { stepsMinutes } from '@/domain/guidedSteps';
 import { guidedStretching } from '@/domain/stretching';
 import { usePlanInsights } from '@/ui/session/usePlanInsights';
 import { useLoadLabel } from '@/ui/session/useLoadLabel';
-import AdviceCard from '@/ui/AdviceCard.vue';
 import GoogleBackup from '@/ui/GoogleBackup.vue';
+import WeeklyAdviceCard from '@/ui/WeeklyAdviceCard.vue';
 import UsualLoads from '@/ui/session/UsualLoads.vue';
 import { illustrationFor } from '@/data/catalog/exerciseImages';
 import { useSession } from '@/ui/session/useSession';
@@ -333,7 +333,7 @@ const streak = computed(() =>
         </ion-card>
 
         <GoogleBackup variant="card" />
-        <AdviceCard />
+        <WeeklyAdviceCard />
       </template>
     </ion-content>
   </ion-page>

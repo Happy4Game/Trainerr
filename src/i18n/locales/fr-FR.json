@@ -1122,7 +1122,6 @@
     "source": "Source :",
     "disclaimer": "Ces fiches ne remplacent pas l'avis d'un coach, d'un médecin ou d'un kiné.",
     "status": {
-      "toSource": "Source à ajouter avant la publication de l'appli.",
       "coachReview": "Expérience de terrain, à relire par un coach.",
       "internal": "Règle du moteur de progression de l'appli."
     },
@@ -1152,7 +1151,7 @@
       },
       "repsInReserve": {
         "title": "Garder 1 à 2 reps en réserve",
-        "body": "Finir ses séries en sentant qu'on pourrait encore faire 1 ou 2 reps, sans aller à l'échec à chaque fois."
+        "body": "Finis tes séries en sentant que tu pourrais encore faire 1 ou 2 reps. Aller jusqu'à l'échec à chaque série ne fait pas mieux grossir le muscle, et fatigue plus."
       },
       "progression": {
         "title": "Quand monter la charge",
@@ -1176,11 +1175,11 @@
       },
       "soreness": {
         "title": "Courbature ou douleur ?",
-        "body": "Une courbature est diffuse et passe en 2 à 3 jours. Une douleur vive, dans une articulation ou au repos n'est pas normale : arrête et demande conseil."
+        "body": "Une courbature est diffuse, culmine 1 à 3 jours après la séance et disparaît en quelques jours. Une douleur vive, dans une articulation ou au repos n'est pas normale : arrête et demande conseil."
       },
       "sleep": {
         "title": "Le repos fait partie du programme",
-        "body": "Le sommeil et au moins un jour de repos complet par semaine aident les muscles à récupérer et à progresser."
+        "body": "Dors au moins 7 heures par nuit, comme le recommandent les médecins du sommeil, et garde au moins un jour sans séance par semaine (le planning le fait pour toi)."
       },
       "kneeCracking": {
         "title": "Des genoux qui craquent",
@@ -1209,6 +1208,22 @@
       "splitOrFullBody": {
         "title": "Full body ou séances séparées ?",
         "body": "À volume égal, les deux donnent autant de muscle et de force. La fréquence compte peu tant que le volume de la semaine est le même : choisis le programme qui te plaît et que tu tiendras, en travaillant chaque muscle environ 2 fois par semaine."
+      },
+      "setsPerWeek": {
+        "title": "Combien de séries par muscle ?",
+        "body": "Vise au moins 10 séries par muscle et par semaine : c'est là que le muscle grossit le plus. Commence plus bas si tu débutes, et monte peu à peu."
+      },
+      "heavyOrLight": {
+        "title": "Lourd ou léger ?",
+        "body": "Des charges légères ou lourdes font autant grossir le muscle, si les séries vont près de l'échec. Les charges lourdes font plus gagner en force."
+      },
+      "restBetweenSets": {
+        "title": "Combien de repos entre les séries ?",
+        "body": "Sur les gros exercices, 2 à 3 minutes de repos permettent de garder ta charge, et font plus progresser qu'une minute. Le minuteur de l'appli suit ce repos."
+      },
+      "exerciseOrder": {
+        "title": "Dans quel ordre faire les exercices ?",
+        "body": "Commence par ceux qui font travailler le plus de muscles (presse, développé, tirage) : tu y gardes plus de force. Les séances de l'appli sont rangées dans cet ordre."
       }
     }
   },
@@ -1302,7 +1317,8 @@
       "rirRest": "Une seule validation, comme avec un coach",
       "autoFinish": "Séance clôturée toute seule",
       "photoPoses": "Photos : poses guidées et galerie",
-      "privacyDecember": "Vie privée : tes photos restent chez toi"
+      "privacyDecember": "Vie privée : tes photos restent chez toi",
+      "adviceDecember": "Des conseils écrits à l'avance, sans IA"
     },
     "items": {
       "mascotCheers": "Une mascotte vient te féliciter quand tu finis une séance, bats un record, lances ta 1re série ou passes la moitié de la séance, avec des confettis en fin de séance. Elle sort de derrière la barre du bas, sans jamais la cacher.",
@@ -1435,7 +1451,10 @@
       "zeroRepRecord": "Une tentative ratée à 0 répétition n'est plus comptée comme un record.",
       "googleBackup": "Sur Android, tu peux sauvegarder ta progression (séances, charges, programme) sur ton compte Google, chiffrée avec le verrouillage du téléphone. Seul toi y as accès. Désactivé tant que tu n'as pas dit oui.",
       "photosStay": "Tes photos, pesées et mensurations ne vont jamais dans la sauvegarde Google ni dans Google Photos.",
-      "galleryCopiesRemoved": "L'option « Voir mes photos dans l'appli Photos » disparaît : les copies déjà dans l'album Trainerr sont retirées."
+      "galleryCopiesRemoved": "L'option « Voir mes photos dans l'appli Photos » disparaît : les copies déjà dans l'album Trainerr sont retirées.",
+      "weeklyAdvice": "Aujourd'hui affiche un conseil de la semaine, avec sa source : il te relance après une semaine sans séance, repère un exercice qui stagne, ou te montre une fiche « Bien débuter ».",
+      "moreTips": "4 nouvelles fiches (séries par muscle, lourd ou léger, repos entre les séries, ordre des exercices), et toutes les fiches de santé citent maintenant leur source.",
+      "noServer": "Les défis entre amis et le coach IA sont retirés : plus aucun compte, rien ne quitte ton téléphone."
     }
   },
   "data": {
@@ -1710,53 +1729,6 @@
     "records": "{count} record battu | {count} records battus",
     "footer": "Fait avec Trainerr",
     "cardTitle": "Partager mon mois"
-  },
-  "friends": {
-    "title": "Défis entre amis",
-    "privacy": "Optionnel. Seuls ton pseudo, ton nombre de séances de la semaine et ta régularité sont envoyés au serveur. Tes charges restent sur ton téléphone, sauf si tu choisis de partager tes records.",
-    "serverHelp": "Pour défier tes amis, indique l'adresse du serveur Trainerr de votre groupe.",
-    "server": "Adresse du serveur",
-    "saveServer": "Enregistrer le serveur",
-    "pseudo": "Pseudo",
-    "createAccount": "Créer mon compte",
-    "code": "Code à partager : {code}",
-    "sessions": "{count} séance | {count} séances",
-    "weeks": "{count} semaine au rythme | {count} semaines au rythme",
-    "noGroup": "Tu n'es dans aucun groupe pour l'instant.",
-    "groupName": "Nom du nouveau groupe",
-    "create": "Créer",
-    "joinCode": "Code d'un groupe",
-    "join": "Rejoindre",
-    "shareRecords": "Partager mes records (charges) avec mes groupes",
-    "refresh": "Actualiser",
-    "deleteAccount": "Supprimer mon compte",
-    "deleteConfirm": "Ton compte, tes groupes vides et tes statistiques seront effacés du serveur. Tes séances restent sur ton téléphone.",
-    "deleteYes": "Oui, supprimer",
-    "errors": {
-      "network": "Serveur injoignable. Vérifie ta connexion ou l'adresse du serveur.",
-      "unknown_code": "Aucun groupe ne correspond à ce code.",
-      "invalid_name": "Le nom doit faire entre 1 et 40 caractères.",
-      "url": "L'adresse doit commencer par http:// ou https://.",
-      "other": "Le serveur a renvoyé une erreur. Réessaie plus tard."
-    }
-  },
-  "advice": {
-    "title": "Conseil du coach IA",
-    "consent": "Pour te répondre, le résumé de tes 7 derniers jours (exercices, charges, gênes signalées) sera envoyé à ton serveur Trainerr, puis à Claude, l'IA d'Anthropic. Ni ton nom ni tes mensurations ne sont envoyés.",
-    "seeSummary": "Voir ce qui sera envoyé",
-    "agree": "J'accepte d'envoyer ce résumé",
-    "question": "Ta question (facultatif)",
-    "ask": "Demander un conseil",
-    "loading": "Le coach réfléchit…",
-    "warning": "Conseil généré par une IA : il peut se tromper et ne remplace pas un professionnel de santé.",
-    "withdraw": "Retirer mon accord",
-    "errors": {
-      "network": "Serveur injoignable. Réessaie quand tu as du réseau.",
-      "daily_limit": "Tu as atteint le nombre de conseils du jour. Reviens demain !",
-      "refused": "Le coach ne peut pas répondre à cette question. Reformule-la ou demande à un professionnel.",
-      "unavailable": "Le coach IA est indisponible pour le moment. Réessaie plus tard.",
-      "other": "Une erreur est survenue. Réessaie plus tard."
-    }
   },
   "picker": {
     "cancel": "Annuler",
@@ -2233,5 +2205,21 @@
     "foundHelp": "Une sauvegarde Google de ta progression du {date} est sur ce téléphone. Tes photos n'y sont pas : elles ne quittent jamais ton ancien téléphone.",
     "restore": "Reprendre ma progression",
     "fresh": "Repartir de zéro"
+  },
+  "weeklyAdvice": {
+    "title": "Conseil de la semaine",
+    "more": "Toutes les fiches « Bien débuter »",
+    "comeBack": {
+      "title": "On reprend ?",
+      "body": "Ta dernière séance date de {days} jours. Même une séance courte compte : toute activité vaut mieux que rien."
+    },
+    "stalled": {
+      "title": "{exercise} : un palier",
+      "body": "Tu n'as pas battu ton meilleur depuis {sessions} séances. Vise une rep de plus avant d'ajouter du poids, ou ajoute une série dans la semaine pour ce muscle."
+    },
+    "onPace": {
+      "title": "Tu tiens le rythme",
+      "body": "{weeks} semaines d'affilée au rythme prévu. La régularité, c'est ce qui fait progresser."
+    }
   }
 }

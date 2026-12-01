@@ -54,11 +54,6 @@ export interface Settings {
   readonly nextChoice?: NextChoice;
   /** First day of the current program: cycles and the "change program" reminder count from it. */
   readonly programStart?: string;
-  /** Optional Trainerr server (challenges, AI advice); nothing is sent without it. */
-  readonly serverUrl?: string;
-  readonly account?: { readonly name: string; readonly token: string };
-  /** Loads are hidden from friends by default. */
-  readonly shareRecords: boolean;
   /** Android: look for a new version on GitHub at launch and back to the app (every 30 min at most). On by default. */
   readonly autoUpdateCheck?: boolean;
   /** The user's own rep range for every exercise (8–12…); absent: the range of each exercise. */
@@ -86,8 +81,6 @@ export interface Settings {
   readonly keepAwake?: boolean;
   /** Android notification during a session (rest countdown, end-of-rest alert). On by default. */
   readonly sessionNotification?: boolean;
-  /** The user agreed to send the summary of their week to the AI coach. */
-  readonly aiConsent: boolean;
   /** Machines replaced from the session preview: "instead of this one, propose that one". */
   readonly swaps?: Readonly<Record<string, string>>;
   /** Machines split in two by an update (see machineSplits.ts): the machine chosen for the old sets. */
@@ -123,8 +116,6 @@ export const DEFAULT_SETTINGS: Settings = {
   notifications: { ...DEFAULT_NOTIFICATION_PREFS, enabled: false },
   currentGymId: 'default',
   homeEquipment: ['dumbbell', 'bodyweight'],
-  shareRecords: false,
-  aiConsent: false,
   language: 'system',
   weightUnit: 'kg',
   onboarded: false,
@@ -132,9 +123,25 @@ export const DEFAULT_SETTINGS: Settings = {
 
 const KEY = 'settings';
 
+/**
+ * Settings of the friends server and the AI coach, both removed in December
+ * 2026. The server account token is taken off the phone at the first read.
+ */
+export const OBSOLETE_SETTINGS: readonly string[] = [
+  'serverUrl',
+  'account',
+  'shareRecords',
+  'aiConsent',
+];
+
 export async function getSettings(db: SqlDatabase): Promise<Settings> {
   const rows = await db.query<{ value: string }>('SELECT value FROM app_meta WHERE key = ?', [KEY]);
-  const stored = rows[0] ? (JSON.parse(rows[0].value) as Partial<Settings>) : {};
+  const raw = rows[0] ? (JSON.parse(rows[0].value) as Record<string, unknown>) : {};
+  const kept = Object.entries(raw).filter(([key]) => !OBSOLETE_SETTINGS.includes(key));
+  const stored = Object.fromEntries(kept) as Partial<Settings>;
+  if (kept.length < Object.keys(raw).length) {
+    await db.run('UPDATE app_meta SET value = ? WHERE key = ?', [JSON.stringify(stored), KEY]);
+  }
   return {
     ...DEFAULT_SETTINGS,
     ...stored,

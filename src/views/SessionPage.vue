@@ -45,7 +45,6 @@ import type { DiscomfortResponse, DiscomfortZone } from '@/domain/advice';
 import { useSession } from '@/ui/session/useSession';
 import SessionCardio from '@/ui/cardio/SessionCardio.vue';
 import GuidedWarmup from '@/ui/session/GuidedWarmup.vue';
-import { syncStats } from '@/ui/friends';
 import { todayIso } from '@/ui/today';
 import { leaveAtOnce, riseIn } from '@/ui/motion';
 import { celebrate } from '@/ui/decor/celebrate';
@@ -232,11 +231,6 @@ const elapsed = computed(() => {
 /** Ends the session, then updates the challenges in the background: offline is fine. */
 async function finishSession(): Promise<void> {
   await session.finish();
-  if (!appSettings.value) return;
-  syncStats(appSettings.value, session.history.value, todayIso(), {
-    exerciseName: nameOf,
-    load: kg,
-  }).catch(() => undefined);
 }
 const currentId = computed(() =>
   step.value?.kind === 'exercise' ? step.value.exerciseId : undefined,
