@@ -161,6 +161,8 @@ Un hook Git (Husky) lance le lint, les types, les traductions et les tests avant
 | `tests/`, `e2e/`        | Tests unitaires (Vitest) et de bout en bout (Playwright).                                               |
 | `docs/adr/`             | Les décisions techniques et leurs raisons.                                                              |
 
+Tu codes avec un agent (Claude Code, Codex, Copilot…) ? Ses consignes sont dans [AGENTS.md](AGENTS.md).
+
 Pour aller plus loin : le cahier des charges [SPEC.md](SPEC.md), l'avancement [PROGRESS.md](PROGRESS.md) et les [décisions techniques](docs/adr/).
 
 ## 📚 Sources et crédits
