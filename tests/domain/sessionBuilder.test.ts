@@ -5,6 +5,7 @@ import {
   readyMadeSession,
   withExtraSet,
   setsPerExercise,
+  stableSession,
   withCarryOver,
 } from '@/domain/sessionBuilder';
 import { TRAINING_MODELS } from '@/domain/trainingModels';
@@ -40,12 +41,14 @@ describe('session size', () => {
 describe('building a session from the favorites', () => {
   it('puts compounds first and covers as many muscles as possible', () => {
     const session = buildSession({ template: pushA, favorites: allExercises, count: 5 });
+    // December 2026: the chest press machine repeats the dumbbell bench press
+    // (same movement), so an isolation of another movement takes its place.
     expect(ids(session)).toEqual([
       'db-bench',
       'shoulder-press',
-      'chest-press',
       'lateral-raise',
       'triceps-pushdown',
+      'pec-fly',
     ]);
   });
 
@@ -99,6 +102,143 @@ describe('building a session from the favorites', () => {
   it('returns fewer exercises when there are not enough favorites', () => {
     const session = buildSession({ template: pushA, favorites: [ex.pecFly], count: 5 });
     expect(ids(session)).toEqual(['pec-fly']);
+  });
+});
+
+describe('one movement once per session', () => {
+  const barbellBench: Exercise = { ...ex.dbBench, id: 'Barbell_Bench_Press', equipment: 'barbell' };
+  const inclinePress: Exercise = { ...ex.dbBench, id: 'Incline_Dumbbell_Press' };
+
+  it('never follows the barbell bench press with the dumbbell one', () => {
+    const favorites = [barbellBench, ex.dbBench, ex.shoulderPress, ...allExercises];
+    for (const count of [3, 4, 5]) {
+      const session = buildSession({ template: pushA, favorites, count });
+      expect(ids(session)).toContain('Barbell_Bench_Press');
+      expect(ids(session)).not.toContain('db-bench');
+      expect(ids(session)).not.toContain('chest-press');
+    }
+  });
+
+  it('takes the incline press as second chest press', () => {
+    const session = buildSession({
+      template: pushA,
+      favorites: [barbellBench, ex.dbBench, inclinePress, ex.shoulderPress, ex.tricepsPushdown],
+      count: 4,
+    });
+    expect(ids(session)).toEqual([
+      'Barbell_Bench_Press',
+      'Incline_Dumbbell_Press',
+      'shoulder-press',
+      'triceps-pushdown',
+    ]);
+  });
+
+  it('does not repeat an isolation either', () => {
+    const session = buildSession({ template: pushA, favorites: allExercises, count: 6 });
+    expect(ids(session)).not.toEqual(expect.arrayContaining(['lateral-raise', 'db-lateral-raise']));
+    expect(ids(session)).not.toEqual(expect.arrayContaining(['pec-fly', 'cable-fly']));
+  });
+
+  it('repeats a movement rather than leave the session short', () => {
+    const session = buildSession({
+      template: pushA,
+      favorites: [barbellBench, ex.dbBench, ex.chestPress],
+      count: 3,
+    });
+    expect(ids(session)).toEqual(['Barbell_Bench_Press', 'db-bench', 'chest-press']);
+  });
+
+  it('still puts compounds first when a repeat fills the session', () => {
+    const session = buildSession({
+      template: pushA,
+      favorites: [ex.pecFly, ex.dbBench, ex.chestPress],
+      count: 3,
+    });
+    expect(ids(session)).toEqual(['db-bench', 'chest-press', 'pec-fly']);
+  });
+});
+
+describe('same session as last time', () => {
+  const lastTime = [ex.chestPress, ex.dbBench, ex.lateralRaise, ex.tricepsPushdown];
+  const stable = (previous: readonly Exercise[], extra: Partial<{ count: number }> = {}) =>
+    stableSession({ template: pushA, favorites: allExercises, count: 4, previous, ...extra });
+
+  it('keeps the exercises and their order', () => {
+    // Order chosen last time (chest press first) stays, even if the builder would differ.
+    expect(ids(stable([ex.chestPress, ex.shoulderPress, ex.pecFly, ex.lateralRaise]))).toEqual([
+      'chest-press',
+      'shoulder-press',
+      'pec-fly',
+      'lateral-raise',
+    ]);
+  });
+
+  it('builds a new session the first time', () => {
+    expect(ids(stable([]))).toEqual(
+      ids(buildSession({ template: pushA, favorites: allExercises, count: 4 })),
+    );
+  });
+
+  it('drops a repeated movement once and fills its place with another one', () => {
+    const session = stable(lastTime);
+    expect(ids(session)).toEqual([
+      'chest-press',
+      'shoulder-press',
+      'lateral-raise',
+      'triceps-pushdown',
+    ]);
+  });
+
+  it('replaces a machine no longer among my machines, the others keep their place', () => {
+    const favorites = allExercises.filter((e) => e.id !== 'lateral-raise');
+    const session = stableSession({
+      template: pushA,
+      favorites,
+      count: 4,
+      previous: [ex.dbBench, ex.shoulderPress, ex.lateralRaise, ex.tricepsPushdown],
+    });
+    expect(ids(session)).toEqual([
+      'db-bench',
+      'shoulder-press',
+      'db-lateral-raise',
+      'triceps-pushdown',
+    ]);
+  });
+
+  it('drops an exercise on the spared zone', () => {
+    const session = stableSession({
+      template: pushA,
+      favorites: allExercises,
+      count: 3,
+      protectedZone: 'shoulders',
+      previous: [ex.dbBench, ex.shoulderPress, ex.tricepsPushdown],
+    });
+    expect(ids(session)).not.toContain('shoulder-press');
+    expect(ids(session).slice(0, 1)).toEqual(['db-bench']);
+    expect(session).toHaveLength(3);
+  });
+
+  it('follows a shorter or longer session length', () => {
+    const previous = [ex.dbBench, ex.shoulderPress, ex.lateralRaise, ex.tricepsPushdown];
+    expect(ids(stable(previous, { count: 3 }))).toEqual([
+      'db-bench',
+      'shoulder-press',
+      'lateral-raise',
+    ]);
+    const longer = stable(previous, { count: 5 });
+    expect(ids(longer).slice(0, 4)).toEqual(ids(previous));
+    expect(longer).toHaveLength(5);
+  });
+
+  it('puts a new compound with the compounds, before the isolation kept', () => {
+    const session = stable([ex.dbBench, ex.lateralRaise], { count: 3 });
+    expect(ids(session)).toEqual(['db-bench', 'shoulder-press', 'lateral-raise']);
+  });
+
+  it('ignores exercises of another session type', () => {
+    const session = stable([ex.latPulldown, ex.dbBench]);
+    expect(ids(session)).not.toContain('lat-pulldown');
+    expect(ids(session)[0]).toBe('db-bench');
   });
 });
 
