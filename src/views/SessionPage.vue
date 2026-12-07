@@ -31,6 +31,7 @@ import type { DiscomfortResponse, DiscomfortZone } from '@/domain/advice';
 import { useSession } from '@/ui/session/useSession';
 import SessionCardio from '@/ui/cardio/SessionCardio.vue';
 import GuidedWarmup from '@/ui/session/GuidedWarmup.vue';
+import CoreCircuitOffer from '@/ui/session/CoreCircuitOffer.vue';
 import { todayIso } from '@/ui/today';
 import { leaveAtOnce, riseIn } from '@/ui/motion';
 import { celebrate } from '@/ui/decor/celebrate';
@@ -699,6 +700,7 @@ async function logWarmup(): Promise<void> {
               <p v-if="autoFinishTime" class="muted">
                 {{ t('session.autoFinishAt', { time: autoFinishTime }) }}
               </p>
+              <CoreCircuitOffer />
             </ion-card-content>
           </ion-card>
         </div>

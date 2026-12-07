@@ -266,6 +266,12 @@ User stories du pratiquant : [docs/user-stories.md](docs/user-stories.md).
 - **Mascotte** (`src/ui/decor/`, dessin SVG fait par une IA, signalé dans les Crédits) : 6 poses (trophée, salut, biceps, saut de joie, haltère, sommeil), 4 entrées courtes (quelques pas, surgit de derrière la barre d'onglets, jaillit du sol, saute de derrière la barre), mouvements naturels (anticipation, écrasement à l'atterrissage, courbes d'accélération), jamais par-dessus la barre, 7 moments (fin de séance, record, 1re série, mi-séance, étirements, pesée, photo), encouragements pendant le repos, conseil du jour sur Aujourd'hui (fiches sourcées seulement). Vagues sur la carte du jour et dans le minuteur, confettis en fin de séance.
 - **Règles** : seul ce qui arrive est animé (un appui n'attend jamais), rien ne bloque l'écran, tout est coupé par le réglage « Mascotte et animations décoratives » ou si le téléphone demande moins d'animations (WCAG 2.3.3).
 
+## Abdos avant et après les machines (7 déc. 2026)
+
+- **Domaine** (`src/domain/coreProgram.ts`) : 3 circuits au sol, sans banc, avec les quatre mouvements qu'Everkinetic dessine et le gainage planche, sans dessin (carte des muscles, choix de Thibaut) : A crunch croisé, relevé de bassin, planche, planche latérale ; B crunch vélo, relevé de bassin, planche, planche latérale ; C crunch vélo, crunch croisé, planche, planche latérale. Les deux maintiens en 2 séries pour rester sous un quart d'heure, 5 niveaux (+2 reps ou +5 s), rotation A → B → C, montée de niveau quand toutes les séries atteignent le haut de la fourchette, relevé de bassin retiré si le dos est ménagé, durée estimée du circuit.
+- **Séance** : activation (crunch croisé lent, planche latérale, avec leur dessin) à la fin de l'échauffement guidé ; sur la carte « Tout est fait », le circuit du jour (`CoreCircuitOffer.vue`, `useCoreCircuit.ts`) ajouté en fin de file comme n'importe quel exercice. Clôture automatique : durée des abdos restants + 10 min (`autoFinish.ts`).
+- **Réglages › Abdos** (`CorePage.vue`) : avant, après, les deux ou jamais ; programme prévu et niveau ; circuit perso (copie du prochain circuit), retour au programme prévu. Pièces communes créées : `ExerciseLinesEditor` (aussi dans « Mes séances »), `SourceList`, `useLineText`.
+
 ## Reste à faire (fonctions du cahier des charges)
 
 - Fonctions complémentaires : widget, montre.

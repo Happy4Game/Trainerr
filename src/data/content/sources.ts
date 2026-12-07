@@ -224,6 +224,20 @@ export const SOURCES: readonly Source[] = [
     url: 'https://pubmed.ncbi.nlm.nih.gov/25979105/',
     theme: 'health',
   },
+  {
+    id: 'mcgillBig3',
+    label:
+      'MUSC Health — « The Big Three » de Stuart McGill : curl-up, gainage latéral et bird dog pour un tronc solide qui ménage le dos',
+    url: 'https://muschealth.org/content-hub/News/2022/12/20/the-big-three',
+    theme: 'technique',
+  },
+  {
+    id: 'vispute2011',
+    label:
+      'Vispute et al., 2011 — 6 semaines d’abdos seuls ne réduisent pas la graisse du ventre (Journal of Strength and Conditioning Research)',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/21804427/',
+    theme: 'programme',
+  },
 ];
 
 /** The "Warm up" tip follows these. */
@@ -231,6 +245,9 @@ export const WARMUP_SOURCE_IDS = ['jeffreysRamp', 'acsm2011', 'fradkin2010', 'be
 
 /** The guided joint warm-up before each session: dynamic moves, no long static stretch. */
 export const JOINT_WARMUP_SOURCE_IDS = ['fradkin2010', 'behm2011'] as const;
+
+/** The core work: order in the session, spine-friendly moves, and what makes abs visible. */
+export const CORE_SOURCE_IDS = ['acsm2009', 'mcgillBig3', 'vispute2011'] as const;
 
 /** The guided stretches: 60 s per muscle, flexibility only, not before lifting. */
 export const STRETCHING_SOURCE_IDS = ['acsm2011', 'afonso2021', 'herbert2022', 'behm2011'] as const;

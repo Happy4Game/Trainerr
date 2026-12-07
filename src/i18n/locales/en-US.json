@@ -1278,6 +1278,7 @@
     "title": "What's new",
     "help": "What changed in each update",
     "titles": {
+      "coreCircuit": "Abs: a program at the end of the session",
       "detailsDecember": "A thousand small details",
       "fixesDecember": "Important fixes",
       "mascot": "A mascot and a lively look",
@@ -1472,7 +1473,11 @@
       "weighingConfirm": "A weighing or measurement is deleted with two taps: a slipping finger no longer erases it.",
       "biggerButtons": "Small buttons and chips are easier to tap (at least 48 px), and screen readers read the calendar, catalog and cardio better.",
       "fewerNudges": "Reminders to get back to training stop after 5 without a session, instead of going on forever.",
-      "iosFrench": "iPhone: the camera access request is in French."
+      "iosFrench": "iPhone: the camera access request is in French.",
+      "coreAfter": "Once your machines are done, a floor abs circuit of about ten minutes, no bench needed, is offered before \"Finish session\". Its sets count in your week.",
+      "coreBefore": "The guided warm-up ends with two gentle moves that wake up your trunk: a slow cross-body crunch and a side plank.",
+      "coreProgram": "Three circuits take turns from one session to the next, and the level goes up when all your sets reach the top of the range.",
+      "coreOwn": "In Settings, \"Abs\": choose when to offer them and customize your circuit whenever you like."
     }
   },
   "data": {
@@ -1605,6 +1610,14 @@
       "ankleCircles": {
         "name": "Ankle circles",
         "how": "Standing on one leg (holding on if needed), toes off the floor: draw big circles with the ankle both ways, then switch feet."
+      },
+      "crossBodyCrunch": {
+        "name": "Slow cross-body crunch",
+        "how": "On your back, knees bent, hands behind your head. Gently bring one elbow towards the opposite knee, then the other side. Slowly, without pulling on your neck or getting tired."
+      },
+      "sidePlank": {
+        "name": "Side plank",
+        "how": "On your side, elbow under the shoulder, body in line. Lift your hips and hold, without straining. At the beep, switch sides."
       }
     }
   },
@@ -1884,7 +1897,8 @@
     },
     "line": "{sets} × {reps} · rest {rest}",
     "repsRange": "{min}-{max}",
-    "perSide": "{reps} per leg",
+    "perSide": "{reps} per side",
+    "secondsPerSide": "{reps} s per side",
     "seconds": "{reps} s",
     "start": "Start: {name}",
     "replaced": "Instead of {main}: it is one of your machines",
@@ -2240,6 +2254,52 @@
     "onPace": {
       "title": "You keep the pace",
       "body": "{weeks} weeks in a row at the planned pace. Regularity is what brings progress."
+    }
+  },
+  "core": {
+    "title": "Abs",
+    "settingHelp": "Activation in the warm-up, circuit before \"Finish\", your program",
+    "intro": "A bodyweight abs circuit of about ten minutes, offered once your machines are done, before \"Finish session\". Before the session, two gentle moves wake up your trunk at the end of the warm-up. Your sets count in your week, like the others.",
+    "why": {
+      "title": "Why at the end, and why these moves?",
+      "order": "Big exercises first, small muscles last: your abs hold your back during squats and deadlifts, so better not tire them before. The plank and the side plank are among the moves Stuart McGill recommends for a strong trunk that spares the back. Every move is done on the floor, with no bench or equipment.",
+      "fat": "Visible abs depend mostly on belly fat, and ab exercises do not melt it at that spot. The circuit makes your abs stronger and thicker; your diet is what shows them."
+    },
+    "placement": {
+      "label": "Offer abs",
+      "options": {
+        "both": "Before and after the machines",
+        "before": "Before: in the warm-up",
+        "after": "After the machines: the circuit",
+        "off": "Never"
+      }
+    },
+    "planned": {
+      "title": "Planned program",
+      "next": "Next circuit: {circuit}, level {level} of {max}.",
+      "levels": "Circuits A, B and C take turns from one session to the next. When all your sets reach the top of the range, the level goes up: 2 more reps or 5 more seconds.",
+      "circuit": "Circuit {circuit}",
+      "focus": {
+        "A": "six-pack and lower abs",
+        "B": "obliques and lower abs",
+        "C": "obliques and six-pack"
+      }
+    },
+    "customize": "Customize",
+    "own": {
+      "title": "My circuit",
+      "help": "Change the order, sets, reps or seconds, add or remove an exercise. Your circuit replaces the planned program until you go back to it.",
+      "save": "Save my circuit",
+      "saved": "Circuit saved: it will be offered at your next session.",
+      "back": "Back to the planned program"
+    },
+    "offer": {
+      "label": "Abs at the end of the session",
+      "title": "Abs: {minutes} min to finish?",
+      "planned": "Circuit {circuit}, level {level}",
+      "own": "Your circuit",
+      "start": "Start the abs",
+      "skip": "Not today"
     }
   }
 }

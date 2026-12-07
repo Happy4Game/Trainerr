@@ -1278,6 +1278,7 @@
     "title": "Nouveautés",
     "help": "Ce qui a changé à chaque mise à jour",
     "titles": {
+      "coreCircuit": "Abdos : un programme en fin de séance",
       "detailsDecember": "Mille petits détails",
       "fixesDecember": "Corrections importantes",
       "mascot": "Une mascotte et un décor vivant",
@@ -1472,7 +1473,11 @@
       "weighingConfirm": "Une pesée ou une mesure se supprime en deux appuis : un doigt qui glisse ne l'efface plus.",
       "biggerButtons": "Les petits boutons et les puces se touchent plus facilement (48 px au moins), et le lecteur d'écran lit mieux le calendrier, le catalogue et le cardio.",
       "fewerNudges": "Les rappels pour reprendre s'arrêtent après 5 sans séance, au lieu de continuer sans fin.",
-      "iosFrench": "iPhone : la demande d'accès à la caméra est en français."
+      "iosFrench": "iPhone : la demande d'accès à la caméra est en français.",
+      "coreAfter": "Quand tes machines sont finies, un circuit d'abdos au sol d'une dizaine de minutes, sans banc, t'est proposé avant « Terminer la séance ». Ses séries comptent dans ta semaine.",
+      "coreBefore": "L'échauffement guidé se termine par deux mouvements doux qui réveillent le tronc : crunch croisé lent et planche latérale.",
+      "coreProgram": "Trois circuits tournent d'une séance à l'autre, et le niveau monte quand toutes tes séries atteignent le haut de la fourchette.",
+      "coreOwn": "Dans Réglages, « Abdos » : choisis quand les proposer et personnalise ton circuit quand tu veux."
     }
   },
   "data": {
@@ -1605,6 +1610,14 @@
       "ankleCircles": {
         "name": "Cercles de chevilles",
         "how": "Debout sur une jambe (en appui si besoin), pointe du pied levée : tracer de grands cercles avec la cheville dans les deux sens, puis changer de pied."
+      },
+      "crossBodyCrunch": {
+        "name": "Crunch croisé lent",
+        "how": "Sur le dos, genoux pliés, mains derrière la tête. Monte doucement le coude vers le genou opposé, puis l'autre côté. Lentement, sans tirer sur la nuque ni te fatiguer."
+      },
+      "sidePlank": {
+        "name": "Planche latérale",
+        "how": "Sur le côté, coude sous l'épaule, corps aligné. Monte le bassin et tiens, sans forcer. Au bip, change de côté."
       }
     }
   },
@@ -1884,7 +1897,8 @@
     },
     "line": "{sets} × {reps} · repos {rest}",
     "repsRange": "{min}-{max}",
-    "perSide": "{reps} par jambe",
+    "perSide": "{reps} par côté",
+    "secondsPerSide": "{reps} s par côté",
     "seconds": "{reps} s",
     "start": "Commencer : {name}",
     "replaced": "À la place de {main} : c'est une de tes machines",
@@ -2240,6 +2254,52 @@
     "onPace": {
       "title": "Tu tiens le rythme",
       "body": "{weeks} semaines d'affilée au rythme prévu. La régularité, c'est ce qui fait progresser."
+    }
+  },
+  "core": {
+    "title": "Abdos",
+    "settingHelp": "Activation dans l'échauffement, circuit avant « Terminer », ton programme",
+    "intro": "Un circuit d'abdos au poids du corps d'une dizaine de minutes, proposé quand tes machines sont finies, avant « Terminer la séance ». Avant la séance, deux mouvements doux réveillent le tronc à la fin de l'échauffement. Tes séries comptent dans ta semaine, comme les autres.",
+    "why": {
+      "title": "Pourquoi à la fin, et pourquoi ces mouvements ?",
+      "order": "Les gros exercices passent d'abord, les petits muscles à la fin : tes abdos tiennent ton dos pendant le squat ou le soulevé de terre, mieux vaut ne pas les fatiguer avant. Le gainage planche et la planche latérale font partie des mouvements conseillés par Stuart McGill pour un tronc solide qui ménage le dos. Tous les mouvements se font au sol, sans banc ni matériel.",
+      "fat": "Des abdos visibles dépendent surtout de la graisse du ventre, et faire des abdos ne la fait pas fondre à cet endroit. Le circuit rend tes abdos plus forts et plus épais ; c'est l'alimentation qui les montre."
+    },
+    "placement": {
+      "label": "Proposer les abdos",
+      "options": {
+        "both": "Avant et après les machines",
+        "before": "Avant : dans l'échauffement",
+        "after": "Après les machines : le circuit",
+        "off": "Jamais"
+      }
+    },
+    "planned": {
+      "title": "Programme prévu",
+      "next": "Prochain circuit : {circuit}, niveau {level} sur {max}.",
+      "levels": "Les circuits A, B et C tournent d'une séance à l'autre. Quand toutes tes séries atteignent le haut de la fourchette, le niveau monte : 2 répétitions ou 5 secondes de plus.",
+      "circuit": "Circuit {circuit}",
+      "focus": {
+        "A": "grand droit et bas des abdos",
+        "B": "obliques et bas des abdos",
+        "C": "obliques et grand droit"
+      }
+    },
+    "customize": "Personnaliser",
+    "own": {
+      "title": "Mon circuit",
+      "help": "Change l'ordre, les séries, les répétitions ou les secondes, ajoute ou retire un exercice. Ton circuit remplace le programme prévu jusqu'à ce que tu y reviennes.",
+      "save": "Enregistrer mon circuit",
+      "saved": "Circuit enregistré : il sera proposé à ta prochaine séance.",
+      "back": "Revenir au programme prévu"
+    },
+    "offer": {
+      "label": "Abdos de fin de séance",
+      "title": "Abdos : {minutes} min pour finir ?",
+      "planned": "Circuit {circuit}, niveau {level}",
+      "own": "Ton circuit",
+      "start": "Commencer les abdos",
+      "skip": "Pas aujourd'hui"
     }
   }
 }

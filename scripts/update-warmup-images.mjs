@@ -22,6 +22,9 @@ const EVERKINETIC_LICENSE = {
 // montrant le même geste (vérifié à la main, dessin par dessin).
 const EVERKINETIC = {
   ankleCircles: '0270',
+  // Core activation at the end of the warm-up (src/domain/coreProgram.ts).
+  crossBodyCrunch: '0289',
+  sidePlank: '0113',
 };
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');

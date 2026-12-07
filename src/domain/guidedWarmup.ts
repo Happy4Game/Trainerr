@@ -1,3 +1,4 @@
+import { CORE_ACTIVATION } from './coreProgram';
 import { stepsMinutes, type GuidedStep } from './guidedSteps';
 import { MOBILITY_MOVES } from './mobility';
 
@@ -11,9 +12,13 @@ import { MOBILITY_MOVES } from './mobility';
  */
 export type WarmupStep = GuidedStep;
 
-/** Every joint move, head to toe, each with its length. */
-export function guidedWarmup(): WarmupStep[] {
-  return MOBILITY_MOVES.map(({ id, seconds }) => ({ id, seconds }));
+/**
+ * Every joint move, head to toe, each with its length; then, when the core
+ * work is on, two gentle core moves to finish (see coreProgram.ts).
+ */
+export function guidedWarmup(options: { coreActivation?: boolean } = {}): WarmupStep[] {
+  const joints = MOBILITY_MOVES.map(({ id, seconds }) => ({ id, seconds }));
+  return options.coreActivation ? [...joints, ...CORE_ACTIVATION] : joints;
 }
 
 /** Length in minutes, rounded, at least 1. */

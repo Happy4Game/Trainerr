@@ -23,6 +23,22 @@ describe('session closed by itself', () => {
     );
   });
 
+  it('waits for the core circuit left at the end, then closes', () => {
+    expect(autoFinishAt({ allDone: true, lastActivityAt: 0, coreLeftMinutes: 12 })).toBe(22 * MIN);
+    expect(
+      autoFinishAt({
+        allDone: true,
+        lastActivityAt: 0,
+        coreLeftMinutes: 12,
+        cardioAfterMinutes: 20,
+      }),
+    ).toBe(42 * MIN);
+    expect(autoFinishAt({ allDone: true, lastActivityAt: 0, coreLeftMinutes: -3 })).toBe(10 * MIN);
+    expect(
+      autoFinishAt({ allDone: false, lastActivityAt: 0, coreLeftMinutes: 12 }),
+    ).toBeUndefined();
+  });
+
   it('starts again from the latest sign of life after a restart', () => {
     expect(lastActivity(undefined, [5, 9, undefined], 2)).toBe(9);
     expect(lastActivity(12, [5, 9], 2)).toBe(12);
