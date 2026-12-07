@@ -586,7 +586,11 @@
       "log": "That was a warm-up set",
       "help": "A warm-up set is kept in your session, but it counts neither among your planned sets nor in your progress."
     },
-    "warmupSkipSet": "Skip this set"
+    "warmupSkipSet": "Skip this set",
+    "rebuild": {
+      "hint": "Same session as last time, in the same order: your loads stay comparable. A version with your current machines is ready.",
+      "button": "Recalculate the session"
+    }
   },
   "availability": {
     "day": "Day",
@@ -1323,7 +1327,8 @@
       "photoPoses": "Photos: guided poses and gallery",
       "privacyDecember": "Privacy: your photos stay with you",
       "adviceDecember": "Advice written in advance, without AI",
-      "reliabilityDecember": "More reliable"
+      "reliabilityDecember": "More reliable",
+      "stableSessions": "Stable sessions"
     },
     "items": {
       "mascotCheers": "A mascot comes to cheer you when you finish a session, beat a record, start your first set or pass the halfway mark, with confetti at the end of a session. It comes from behind the bottom bar, never over it.",
@@ -1472,7 +1477,9 @@
       "weighingConfirm": "A weighing or measurement is deleted with two taps: a slipping finger no longer erases it.",
       "biggerButtons": "Small buttons and chips are easier to tap (at least 48 px), and screen readers read the calendar, catalog and cardio better.",
       "fewerNudges": "Reminders to get back to training stop after 5 without a session, instead of going on forever.",
-      "iosFrench": "iPhone: the camera access request is in French."
+      "iosFrench": "iPhone: the camera access request is in French.",
+      "sameOrder": "Each session (Push A, Pull B…) brings back the same exercises, in the same order as last time: you compare your loads at the same place. The \"Recalculate the session\" button takes your new machines into account.",
+      "noRepeat": "No more of the same movement twice: after the barbell bench press, the app offers dips, a shoulder press or an incline press rather than a dumbbell bench press."
     }
   },
   "data": {
