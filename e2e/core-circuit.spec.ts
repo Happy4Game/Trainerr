@@ -115,8 +115,12 @@ test('the settings choose where the abs come, and the own circuit replaces the p
   await expect(page.locator('ion-select').filter({ hasText: /Proposer les abdos/ })).toContainText(
     'Jamais',
   );
-  await page.goto('/tabs/session');
-  await expect(page.getByText('Tous les exercices sont faits. Bravo !')).toBeVisible();
+  // Through the tab bar, not a reload: a reload right away can drop the last write (ADR 0002).
+  const done = page.getByText('Tous les exercices sont faits. Bravo !');
+  await expect(async () => {
+    await page.getByRole('tab', { name: 'Séance' }).click({ timeout: 1000 });
+    await expect(done).toBeVisible({ timeout: 1000 });
+  }).toPass();
   await expect(offer(page)).toHaveCount(0);
 });
 
