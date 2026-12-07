@@ -1,4 +1,5 @@
 import type { CardioPlan } from '@/domain/cardio';
+import type { CoreRoutine } from '@/domain/coreProgram';
 import type { PauseLength } from '@/domain/comeback';
 import type { ProtectedZone } from '@/domain/muscles';
 import {
@@ -64,6 +65,8 @@ export interface Settings {
   readonly showRest?: boolean;
   /** Guided warm-up offered at the start of each session (always skippable). On by default. */
   readonly guidedWarmup?: boolean;
+  /** Core work: activation in the warm-up, circuit before "Finish", the planned program's level. */
+  readonly coreRoutine?: CoreRoutine;
   /** Beeps at the end of the rest (app open). On by default. */
   readonly restSound?: boolean;
   /** Purely visual extras: mascot with a trophy, waves, confetti. On by default. */

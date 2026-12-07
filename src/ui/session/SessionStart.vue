@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { estimateMinutes } from '@/domain/sessionPreview';
 import type { SessionTemplate } from '@/domain/trainingModels';
 import type { Exercise } from '@/domain/types';
+import { placementHas } from '@/domain/coreProgram';
 import { guidedWarmup, warmupMinutes } from '@/domain/guidedWarmup';
 import { updateSettings, useSettings } from '@/ui/useSettings';
 import { useTemplateName } from '@/ui/useTemplateName';
@@ -56,8 +57,14 @@ const suggestedBadge = (id: string) =>
   preview.value.length > 0 && readyMade.value?.suggestedIds.includes(id)
     ? t('session.readyMade.suggested')
     : undefined;
-/** Length of the guided whole-body joint warm-up offered once the session starts. */
-const warmupLength = warmupMinutes(guidedWarmup());
+/** Length of the guided warm-up offered once the session starts, core activation included. */
+const warmupLength = computed(() =>
+  warmupMinutes(
+    guidedWarmup({
+      coreActivation: placementHas(appSettings.value?.coreRoutine?.placement, 'before'),
+    }),
+  ),
+);
 /** "I prefer to warm up on my own": no guided warm-up, kept for the next sessions. */
 const selfWarmup = computed(() => appSettings.value?.guidedWarmup === false);
 /** Same insights as on Today: loads going up, muscles caught up. */

@@ -113,6 +113,12 @@ async function redoQuestionnaire(): Promise<void> {
           :help="t('settings.showRestHelp')"
           @change="updateSettings({ showRest: $event })"
         />
+        <ion-item router-link="/tabs/settings/core" detail>
+          <ion-label class="ion-text-wrap">
+            {{ t('core.title') }}
+            <p>{{ t('core.settingHelp') }}</p>
+          </ion-label>
+        </ion-item>
         <RepRangeSection />
         <ion-item button @click="redoQuestionnaire">
           <ion-label>{{ t('settings.redo') }}</ion-label>

@@ -9,6 +9,7 @@ import { STRETCHING_SOURCE_IDS, sourceById } from '@/data/content/sources';
 import { stepsMinutes } from '@/domain/guidedSteps';
 import { guidedStretching } from '@/domain/stretching';
 import GuidedSteps from '@/ui/guided/GuidedSteps.vue';
+import SourceList from '@/ui/SourceList.vue';
 import { STRETCHING_LABELS } from '@/ui/guided/guidedLabels';
 
 /**
@@ -69,11 +70,7 @@ function leave(): void {
         </ion-button>
         <details class="review">
           <summary>{{ t('guided.review') }}</summary>
-          <ul>
-            <li v-for="source in sources" :key="source.id">
-              <a :href="source.url" target="_blank" rel="noopener">{{ source.label }}</a>
-            </li>
-          </ul>
+          <SourceList :sources="sources" />
         </details>
       </section>
 
