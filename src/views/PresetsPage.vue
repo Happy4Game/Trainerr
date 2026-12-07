@@ -4,18 +4,15 @@ import { useIonRouter } from '@ionic/vue';
 import { useI18n } from 'vue-i18n';
 import { PRESET_MODELS } from '@/data/content/presetSessions';
 import { ORDER_SOURCE_IDS, sourceById } from '@/data/content/sources';
-import {
-  copyPreset,
-  resolvePreset,
-  type PresetExercise,
-  type PresetSession,
-} from '@/domain/presets';
+import { copyPreset, resolvePreset, type PresetSession } from '@/domain/presets';
 import { newId } from '@/data/repositories/sessionRepository';
 import { updateSettings, useSettings } from '@/ui/useSettings';
 import ExerciseRow from '@/ui/ExerciseRow.vue';
+import SourceList from '@/ui/SourceList.vue';
 import { useSession } from '@/ui/session/useSession';
+import { useLineText } from '@/ui/useLineText';
 
-const { t, n } = useI18n();
+const { t } = useI18n();
 const router = useIonRouter();
 const session = useSession();
 const { settings } = useSettings();
@@ -31,25 +28,7 @@ function lines(preset: PresetSession) {
   });
 }
 
-function rest(seconds: number): string {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  if (m === 0) return t('presets.rest.seconds', { s });
-  return s === 0 ? t('presets.rest.minutes', { m }) : t('presets.rest.minutesSeconds', { m, s });
-}
-
-function detail(line: PresetExercise): string {
-  const range =
-    line.reps.min === line.reps.max
-      ? n(line.reps.min)
-      : t('presets.repsRange', { min: n(line.reps.min), max: n(line.reps.max) });
-  const reps = line.timed
-    ? t('presets.seconds', { reps: range })
-    : line.perSide
-      ? t('presets.perSide', { reps: range })
-      : range;
-  return t('presets.line', { sets: line.sets, reps, rest: rest(line.restSeconds) });
-}
+const { lineText } = useLineText();
 
 /** The ready-made session becomes one of "my sessions", opened for changes. */
 async function copy(preset: PresetSession): Promise<void> {
@@ -92,11 +71,7 @@ async function start(preset: PresetSession): Promise<void> {
         <p>{{ t('presets.principle.p2') }}</p>
         <p>{{ t('presets.principle.p3') }}</p>
         <h3>{{ t('presets.principle.sources') }}</h3>
-        <ul>
-          <li v-for="source in sources" :key="source.id">
-            <a :href="source.url" target="_blank" rel="noopener">{{ source.label }}</a>
-          </li>
-        </ul>
+        <SourceList :sources="sources" />
       </details>
 
       <p v-if="session.catalogState.value.kind !== 'ready'" role="status">
@@ -120,7 +95,7 @@ async function start(preset: PresetSession): Promise<void> {
                   <ExerciseRow
                     :exercise-id="line.chosenId"
                     :name="nameOf(line.chosenId)"
-                    :detail="detail(line)"
+                    :detail="lineText(line)"
                     :to="`/tabs/session/exercise/${encodeURIComponent(line.chosenId)}`"
                   />
                   <p class="why">

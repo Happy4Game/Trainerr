@@ -69,6 +69,7 @@ const routes: RouteRecordRaw[] = [
         props: true,
       },
       { path: 'settings', component: () => import('@/views/SettingsPage.vue') },
+      { path: 'settings/core', component: () => import('@/views/CorePage.vue') },
       { path: 'settings/tips', component: () => import('@/views/TipsPage.vue') },
       { path: 'settings/credits', component: () => import('@/views/CreditsPage.vue') },
       { path: 'settings/about', component: () => import('@/views/AboutPage.vue') },

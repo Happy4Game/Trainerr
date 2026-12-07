@@ -5,6 +5,13 @@ import { restoredRest, saveRest } from './restClock';
 import { savedActivity, saveActivity } from './activityClock';
 import { todayIso } from '@/ui/today';
 import { autoFinishAt, lastActivity } from '@/domain/autoFinish';
+import {
+  asCoreLine,
+  circuitMinutes,
+  coreLeft,
+  placementHas,
+  routineAfterSession,
+} from '@/domain/coreProgram';
 import type { SqlDatabase } from '@/data/sqlite/database';
 import type { CatalogExercise } from '@/data/catalog/catalog';
 import type { CatalogEntry } from '@/data/repositories/catalogRepository';
@@ -480,10 +487,17 @@ const autoFinishDeadline = computed(() => {
     cardio?.position === 'after' &&
     !cardio.skipped &&
     useCardio().ofSession(session.id).length === 0;
+  // The core circuit left at the end delays the closing by its length, never forever.
+  const coreIds = session.plan.core?.exerciseIds ?? [];
+  const core = coreLeft(session.plan.queue, coreIds);
+  const coreLines = core
+    ? session.plan.exercises.filter((e) => core.includes(e.exerciseId)).map(asCoreLine)
+    : [];
   return autoFinishAt({
-    allDone: step.value?.kind === 'finished',
+    allDone: step.value?.kind === 'finished' || core !== undefined,
     lastActivityAt: lastActivityAt.value,
     ...(cardioWaiting ? { cardioAfterMinutes: cardio.minutes } : {}),
+    ...(core ? { coreLeftMinutes: circuitMinutes(coreLines) } : {}),
   });
 });
 
@@ -652,8 +666,10 @@ async function cardioOfSettings(): Promise<Pick<SessionPlan, 'cardio'>> {
 
 /** The guided warm-up, offered at the start of every session unless turned off in the settings. */
 async function warmupOffer(): Promise<Pick<SessionPlan, 'guidedWarmup'>> {
-  const { guidedWarmup } = await loadSettings();
-  return guidedWarmup === false ? {} : { guidedWarmup: { step: 0 } };
+  const { guidedWarmup, coreRoutine } = await loadSettings();
+  if (guidedWarmup === false) return {};
+  const core = placementHas(coreRoutine?.placement, 'before');
+  return { guidedWarmup: { step: 0, ...(core ? { core } : {}) } };
 }
 
 /** Warm-up offered and neither done nor skipped yet: it comes before the first machine. */
@@ -1311,6 +1327,7 @@ async function finish(options: { auto?: boolean; endedAt?: number } = {}): Promi
   } else {
     const { carryOver } = endSession(active.value.plan.queue);
     await finishSession(db, active.value.id, { ...active.value.plan, carryOver });
+    await moveCoreProgram(active.value);
     const finished: SessionLog = {
       id: active.value.id,
       date: active.value.date,
@@ -1384,6 +1401,21 @@ async function finish(options: { auto?: boolean; endedAt?: number } = {}): Promi
   history.value = await listDoneSessions(db);
   if (settings.value) await rescheduleNotifications(settings.value);
   phase.value = summary.value ? 'finished' : 'idle';
+}
+
+/** The planned core circuit done: the next one next time, a level up when all was at the top. */
+async function moveCoreProgram(session: ActiveSession): Promise<void> {
+  const core = session.plan.core;
+  if (!core || core.exerciseIds.length === 0) return;
+  const lines = session.plan.exercises
+    .filter((e) => core.exerciseIds.includes(e.exerciseId))
+    .map(asCoreLine);
+  const routine = routineAfterSession(
+    (await loadSettings()).coreRoutine,
+    { ...(core.circuit ? { circuit: core.circuit } : {}), lines },
+    session.sets,
+  );
+  if (routine) settings.value = await updateSettings({ coreRoutine: routine });
 }
 
 async function saveReference(
@@ -1582,6 +1614,8 @@ export function useSession() {
       await updatePlan({ ...active.value.plan, cardio: skipped ? { ...rest, skipped } : rest });
     },
     removeExercises,
+    /** Saved first, shown second (core circuit added or skipped, see useCoreCircuit). */
+    changePlan: updatePlan,
     finish: finishOnce,
     adoptMachines,
     closeSummary,

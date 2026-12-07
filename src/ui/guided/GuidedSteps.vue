@@ -5,6 +5,7 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { ExerciseIllustration as Illustration } from '@/data/catalog/exerciseImages';
 import type { Source } from '@/data/content/sources';
+import SourceList from '@/ui/SourceList.vue';
 import type { GuidedStep } from '@/domain/guidedSteps';
 import type { GuidedLabels } from './guidedLabels';
 import { stepsMinutes } from '@/domain/guidedSteps';
@@ -226,11 +227,7 @@ function go(delta: -1 | 1, auto = false): void {
     <p class="why">{{ t(labels.why) }}</p>
     <details class="review">
       <summary>{{ t('guided.review') }}</summary>
-      <ul>
-        <li v-for="source in sources" :key="source.id">
-          <a :href="source.url" target="_blank" rel="noopener">{{ source.label }}</a>
-        </li>
-      </ul>
+      <SourceList :sources="sources" />
     </details>
   </section>
 </template>

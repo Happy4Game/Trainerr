@@ -13,6 +13,11 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: 'coreCircuit',
+    date: '2026-12-07',
+    items: ['coreAfter', 'coreBefore', 'coreProgram', 'coreOwn'],
+  },
+  {
     id: 'detailsDecember',
     date: '2026-12-01',
     items: [

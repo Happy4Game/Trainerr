@@ -2,7 +2,7 @@
 import { RotateCw } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { warmupIllustrationFor } from '@/data/catalog/exerciseImages';
-import { JOINT_WARMUP_SOURCE_IDS, sourceById } from '@/data/content/sources';
+import { CORE_SOURCE_IDS, JOINT_WARMUP_SOURCE_IDS, sourceById } from '@/data/content/sources';
 import { guidedWarmup } from '@/domain/guidedWarmup';
 import { useI18n } from 'vue-i18n';
 import GuidedSteps from '@/ui/guided/GuidedSteps.vue';
@@ -17,8 +17,14 @@ import { useSession } from './useSession';
 const { t } = useI18n();
 const session = useSession();
 const moveText = (id: string, field: 'name' | 'how') => t(`mobility.moves.${id}.${field}`);
-const steps = guidedWarmup();
-const sources = JOINT_WARMUP_SOURCE_IDS.map(sourceById).filter((s) => s !== undefined);
+// With the core activation at the end when the session started with it (see coreProgram.ts).
+const core = computed(() => session.active.value?.plan.guidedWarmup?.core === true);
+const steps = computed(() => guidedWarmup({ coreActivation: core.value }));
+const sources = computed(() =>
+  [...JOINT_WARMUP_SOURCE_IDS, ...(core.value ? CORE_SOURCE_IDS : [])]
+    .map(sourceById)
+    .filter((s) => s !== undefined),
+);
 const index = computed(() => session.active.value?.plan.guidedWarmup?.step ?? 0);
 </script>
 

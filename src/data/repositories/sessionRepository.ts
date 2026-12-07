@@ -1,5 +1,6 @@
 import type { ExerciseQueue } from '@/domain/busyMachine';
 import type { CardioPlan } from '@/domain/cardio';
+import type { CircuitId } from '@/domain/coreProgram';
 import type { Difficulty, IsoDate, RepRange, SessionLog, SetLog } from '@/domain/types';
 import type { SqlDatabase } from '../sqlite/database';
 import { sqlLiteral as q } from '../sqlite/sqlLiteral';
@@ -40,7 +41,18 @@ export interface SessionPlan {
   /** Guided warm-up offered before the first machine: the step reached, then done or skipped. */
   readonly guidedWarmup?: {
     readonly step: number;
+    /** Ends with the core activation (kept so that the steps never move during the warm-up). */
+    readonly core?: boolean;
     readonly done?: boolean;
+    readonly skipped?: boolean;
+  };
+  /**
+   * Core circuit added at the end, before "Finish": its exercises (in the plan
+   * like any other), the planned circuit it comes from, or skipped for today.
+   */
+  readonly core?: {
+    readonly exerciseIds: readonly string[];
+    readonly circuit?: CircuitId;
     readonly skipped?: boolean;
   };
 }
