@@ -586,7 +586,11 @@
       "log": "C'était une série d'échauffement",
       "help": "Une série d'échauffement est gardée dans ta séance, mais elle ne compte pas dans tes séries prévues ni dans tes progrès."
     },
-    "warmupSkipSet": "Passer cette série"
+    "warmupSkipSet": "Passer cette série",
+    "rebuild": {
+      "hint": "Même séance que la dernière fois, dans le même ordre : tes charges restent comparables. Une version avec tes machines actuelles est prête.",
+      "button": "Recalculer la séance"
+    }
   },
   "availability": {
     "day": "Jour",
@@ -1324,7 +1328,8 @@
       "photoPoses": "Photos : poses guidées et galerie",
       "privacyDecember": "Vie privée : tes photos restent chez toi",
       "adviceDecember": "Des conseils écrits à l'avance, sans IA",
-      "reliabilityDecember": "Plus fiable"
+      "reliabilityDecember": "Plus fiable",
+      "stableSessions": "Séances stables"
     },
     "items": {
       "mascotCheers": "Une mascotte vient te féliciter quand tu finis une séance, bats un record, lances ta 1re série ou passes la moitié de la séance, avec des confettis en fin de séance. Elle sort de derrière la barre du bas, sans jamais la cacher.",
@@ -1477,7 +1482,9 @@
       "coreAfter": "Quand tes machines sont finies, un circuit d'abdos au sol d'une dizaine de minutes, sans banc, t'est proposé avant « Terminer la séance ». Ses séries comptent dans ta semaine.",
       "coreBefore": "L'échauffement guidé se termine par deux mouvements doux qui réveillent le tronc : crunch croisé lent et planche latérale.",
       "coreProgram": "Trois circuits tournent d'une séance à l'autre, et le niveau monte quand toutes tes séries atteignent le haut de la fourchette.",
-      "coreOwn": "Dans Réglages, « Abdos » : choisis quand les proposer et personnalise ton circuit quand tu veux."
+      "coreOwn": "Dans Réglages, « Abdos » : choisis quand les proposer et personnalise ton circuit quand tu veux.",
+      "sameOrder": "Chaque séance (Push A, Pull B…) reprend les mêmes exercices, dans le même ordre que la dernière fois : tu compares tes charges à place égale. Le bouton « Recalculer la séance » prend en compte tes nouvelles machines.",
+      "noRepeat": "Plus deux fois le même mouvement d'affilée : après le développé couché barre, l'appli propose des dips, un développé épaules ou un développé incliné plutôt qu'un développé couché aux haltères."
     }
   },
   "data": {

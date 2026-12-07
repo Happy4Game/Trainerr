@@ -586,7 +586,11 @@
       "log": "That was a warm-up set",
       "help": "A warm-up set is kept in your session, but it counts neither among your planned sets nor in your progress."
     },
-    "warmupSkipSet": "Skip this set"
+    "warmupSkipSet": "Skip this set",
+    "rebuild": {
+      "hint": "Same session as last time, in the same order: your loads stay comparable. A version with your current machines is ready.",
+      "button": "Recalculate the session"
+    }
   },
   "availability": {
     "day": "Day",
@@ -1324,7 +1328,8 @@
       "photoPoses": "Photos: guided poses and gallery",
       "privacyDecember": "Privacy: your photos stay with you",
       "adviceDecember": "Advice written in advance, without AI",
-      "reliabilityDecember": "More reliable"
+      "reliabilityDecember": "More reliable",
+      "stableSessions": "Stable sessions"
     },
     "items": {
       "mascotCheers": "A mascot comes to cheer you when you finish a session, beat a record, start your first set or pass the halfway mark, with confetti at the end of a session. It comes from behind the bottom bar, never over it.",
@@ -1477,7 +1482,9 @@
       "coreAfter": "Once your machines are done, a floor abs circuit of about ten minutes, no bench needed, is offered before \"Finish session\". Its sets count in your week.",
       "coreBefore": "The guided warm-up ends with two gentle moves that wake up your trunk: a slow cross-body crunch and a side plank.",
       "coreProgram": "Three circuits take turns from one session to the next, and the level goes up when all your sets reach the top of the range.",
-      "coreOwn": "In Settings, \"Abs\": choose when to offer them and customize your circuit whenever you like."
+      "coreOwn": "In Settings, \"Abs\": choose when to offer them and customize your circuit whenever you like.",
+      "sameOrder": "Each session (Push A, Pull B…) brings back the same exercises, in the same order as last time: you compare your loads at the same place. The \"Recalculate the session\" button takes your new machines into account.",
+      "noRepeat": "No more of the same movement twice: after the barbell bench press, the app offers dips, a shoulder press or an incline press rather than a dumbbell bench press."
     }
   },
   "data": {

@@ -67,6 +67,7 @@ import {
 } from '@/domain/progression';
 import {
   buildSession,
+  stableSession,
   withCarryOver,
   exercisesPerSession,
   readyMadeSession,
@@ -316,25 +317,69 @@ const builderOptions = () => ({
 const withSwaps = <E extends Exercise>(list: readonly E[]): E[] =>
   applySwaps(list, settings.value?.swaps ?? {}, (id) => entryOf(id)?.exercise as E | undefined);
 
+/** Last full session of the type of the next one (an express one is shorter). */
+const lastSame = computed(() =>
+  [...history.value].reverse().find((s) => s.templateId === template.value?.id && !s.plan.express),
+);
+/** The session of that type last time, before swaps: the saved order, else its plan. */
+const previousOrder = computed<Exercise[]>(() => {
+  const id = template.value?.id;
+  const saved = id ? settings.value?.sessionOrders?.[id] : undefined;
+  const ids =
+    saved ??
+    (lastSame.value?.plan.exercises ?? []).map((e) => swappedFrom(e.exerciseId) ?? e.exerciseId);
+  return ids.map((exerciseId) => entryOf(exerciseId)?.exercise).filter((e) => e !== undefined);
+});
+const sessionInput = () => ({
+  template: template.value as SessionTemplate,
+  favorites: favorites.value.map((e) => e.exercise),
+  count: exercisesPerSession(settings.value?.sessionMinutes ?? 60),
+  ...builderOptions(),
+});
+/** The session built anew from today's machines and the muscles behind this week. */
+const rebuilt = computed<Exercise[]>(() =>
+  settings.value && template.value ? buildSession(sessionInput()) : [],
+);
+/** Next session before swaps: the same as last time, so that loads stay comparable. */
+const basePreview = computed<Exercise[]>(() =>
+  settings.value && template.value
+    ? stableSession({ ...sessionInput(), previous: previousOrder.value })
+    : [],
+);
+/** A rebuilt session would change exercises: offered, never imposed. */
+const canRebuild = computed(() => {
+  const kept = new Set(basePreview.value.map((e) => e.id));
+  return (
+    previousOrder.value.length > 0 &&
+    (rebuilt.value.length !== kept.size || rebuilt.value.some((e) => !kept.has(e.id)))
+  );
+});
+
 /** Exercises proposed for the next session, from the favorite machines. */
 const preview = computed<Exercise[]>(() => {
   if (!settings.value || !template.value) return [];
-  const count = exercisesPerSession(settings.value.sessionMinutes);
-  const built = withSwaps(
-    buildSession({
-      template: template.value,
-      favorites: favorites.value.map((e) => e.exercise),
-      count,
-      ...builderOptions(),
-    }),
-  );
+  const built = withSwaps(basePreview.value);
   // Machines that stayed taken last time come back.
-  const lastSame = [...history.value].reverse().find((s) => s.templateId === template.value?.id);
-  const carried = (lastSame?.plan.carryOver ?? [])
+  const carried = (lastSame.value?.plan.carryOver ?? [])
     .map((id) => entryOf(id)?.exercise)
     .filter((e): e is CatalogExercise => !!e && !built.some((b) => b.id === e.id));
-  return withCarryOver(carried, built, count);
+  return withCarryOver(carried, built, exercisesPerSession(settings.value.sessionMinutes));
 });
+
+/** Keeps the order of the session of the day for the next one of its type. */
+async function keepOrder(templateId: string, exerciseIds: readonly string[]): Promise<void> {
+  const sessionOrders = { ...settings.value?.sessionOrders, [templateId]: [...exerciseIds] };
+  settings.value = await updateSettings({ sessionOrders });
+}
+
+/** "Recalculate": the session built from today's machines becomes the one kept. */
+async function rebuildSession(): Promise<void> {
+  if (!template.value) return;
+  await keepOrder(
+    template.value.id,
+    rebuilt.value.map((e) => e.id),
+  );
+}
 
 function historyFor(exerciseId: string): SetLog[][] {
   return history.value
@@ -749,6 +794,13 @@ async function start(
           ? (readyMade.value?.exercises ?? [])
           : preview.value;
   if (!template.value || exercises.length === 0 || !settings.value) return;
+  const usual = !custom && !options.express && !options.home && !options.readyMade;
+  if (usual) {
+    await keepOrder(
+      template.value.id,
+      basePreview.value.map((e) => e.id),
+    );
+  }
   const sets = setsForWeek(setsPerExercise(settings.value.goal), lighter());
   const pairs =
     (options.supersets ?? settings.value.supersets) ? supersetPairs(supersetBlocks(exercises)) : [];
@@ -1528,6 +1580,8 @@ export function useSession() {
     },
     realLoadFor,
     preview,
+    canRebuild,
+    rebuildSession,
     active,
     step,
     warmup,

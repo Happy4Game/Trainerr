@@ -20,6 +20,34 @@ export function roleOf(exercise: Pick<Exercise, 'kind'>): OrderRole {
   return exercise.kind === 'machineCompound' ? 'secondaryCompound' : 'isolation';
 }
 
+/**
+ * Movement pattern: the main muscles, compound or isolation, and the bench
+ * angle (the id says it: free-exercise-db names). Barbell, dumbbell and machine
+ * bench press are one movement: same chest activation (Saeterbakken 2011), so
+ * doing two of them in a row adds little; the incline press works more of the
+ * upper chest (Chaves 2020) and the dips another angle.
+ */
+export function movementOf(exercise: Pick<Exercise, 'id' | 'kind' | 'primaryMuscles'>): string {
+  const family = roleOf(exercise) === 'isolation' ? 'isolation' : 'compound';
+  const muscles = [...exercise.primaryMuscles].sort().join('+');
+  return `${family}:${muscles}:${angleOf(exercise.id)}`;
+}
+
+function angleOf(id: string): string {
+  if (/incline/i.test(id)) return 'incline';
+  if (/decline/i.test(id)) return 'decline';
+  return /dip/i.test(id) ? 'dip' : 'flat';
+}
+
+/** Two different exercises doing the same movement (Kassiano 2022: redundant variety). */
+export function sameMovement(
+  a: Pick<Exercise, 'id' | 'kind' | 'primaryMuscles'>,
+  b: Pick<Exercise, 'id' | 'kind' | 'primaryMuscles'>,
+): boolean {
+  if (a.id === b.id || a.primaryMuscles.length === 0) return false;
+  return movementOf(a) === movementOf(b);
+}
+
 export interface OrderIssue {
   /** Isolation exercise placed too early. */
   readonly isolationId: string;

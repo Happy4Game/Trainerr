@@ -86,6 +86,11 @@ export interface Settings {
   readonly sessionNotification?: boolean;
   /** Machines replaced from the session preview: "instead of this one, propose that one". */
   readonly swaps?: Readonly<Record<string, string>>;
+  /**
+   * Exercises of each session type (template id) in their order, before swaps:
+   * the next session of the type proposes them again, so loads stay comparable.
+   */
+  readonly sessionOrders?: Readonly<Record<string, readonly string[]>>;
   /** Machines split in two by an update (see machineSplits.ts): the machine chosen for the old sets. */
   readonly machineSplits?: Readonly<Record<string, string>>;
   /** Sessions with cardio: the machine, minutes and moment kept for the next ones. Without when unset. */

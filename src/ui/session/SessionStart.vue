@@ -121,6 +121,12 @@ const insights = usePlanInsights(preview);
         :badge="insights.changeText"
         swappable
       />
+      <template v-if="session.canRebuild.value">
+        <p class="day-hint">{{ t('session.rebuild.hint') }}</p>
+        <ion-button expand="block" fill="outline" @click="session.rebuildSession()">
+          {{ t('session.rebuild.button') }}
+        </ion-button>
+      </template>
       <UsualLoads :exercises="preview" />
       <ion-button
         class="day-start"
