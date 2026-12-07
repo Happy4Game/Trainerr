@@ -7,13 +7,13 @@ import type { SetLog } from './types';
 /**
  * Core work around the session: a short activation in the warm-up, and a
  * bodyweight circuit at the end, before "Finish". Three circuits take turns so
- * that the six-pack (crunch, leg raises), the anti-extension and side holds
- * (plank, side plank) and the anti-rotation (dead bug) are all worked.
+ * that the six-pack (cross-body crunch), the obliques (air bike), the lower abs
+ * (hip raise) and the side hold (side plank) are all worked.
  *
  * Big muscles first, small ones at the end (ACSM 2009, exercise order): the
  * abs keep the trunk stiff on squats and deadlifts, so the real work comes
- * after the machines and the activation stays light. The holds and the dead
- * bug follow McGill's "big three" for a spine-friendly core. Visible abs come
+ * after the machines and the activation stays light. The side plank follows
+ * McGill's "big three" for a spine-friendly core. Visible abs come
  * from losing fat, not from crunches alone (Vispute et al., 2011). Sets,
  * reps and levels to be validated by a coach.
  */
@@ -41,67 +41,60 @@ export const MAX_CORE_LEVEL = 5;
 /** Short rests: the abs recover fast and the whole circuit fits in about ten minutes. */
 const REST = 30;
 
-/** Level 1 of each circuit; each level adds 2 reps, or 5 s to a hold. */
+/*
+ * Floor only, nothing to set up (no bench, no ball), and each move with its
+ * Everkinetic drawing: the four that Everkinetic draws on the floor.
+ */
+const CROSS_BODY_CRUNCH: CoreLine = {
+  exerciseId: 'Cross-Body_Crunch',
+  sets: 3,
+  reps: { min: 8, max: 10 },
+  restSeconds: REST,
+  perSide: true,
+};
+const AIR_BIKE: CoreLine = {
+  exerciseId: 'Air_Bike',
+  sets: 3,
+  reps: { min: 10, max: 12 },
+  restSeconds: REST,
+  perSide: true,
+};
+const HIP_RAISE: CoreLine = {
+  exerciseId: 'Bent-Knee_Hip_Raise',
+  sets: 3,
+  reps: { min: 10, max: 12 },
+  restSeconds: REST,
+};
+const SIDE_PLANK: CoreLine = {
+  exerciseId: 'Side_Bridge',
+  sets: 3,
+  reps: { min: 20, max: 30 },
+  restSeconds: REST,
+  timed: true,
+  perSide: true,
+};
+
+/** Level 1 of each circuit; each level adds 2 reps, or 5 s to a hold. Side hold in each. */
 export const CORE_CIRCUITS: Readonly<Record<CircuitId, readonly CoreLine[]>> = {
-  // Six-pack and front hold.
-  A: [
-    { exerciseId: 'Crunches', sets: 3, reps: { min: 12, max: 15 }, restSeconds: REST },
-    {
-      exerciseId: 'Flat_Bench_Lying_Leg_Raise',
-      sets: 3,
-      reps: { min: 10, max: 12 },
-      restSeconds: REST,
-    },
-    { exerciseId: 'Plank', sets: 3, reps: { min: 20, max: 30 }, restSeconds: REST, timed: true },
-  ],
-  // Anti-rotation and side hold.
-  B: [
-    {
-      exerciseId: 'Dead_Bug',
-      sets: 3,
-      reps: { min: 8, max: 10 },
-      restSeconds: REST,
-      perSide: true,
-    },
-    {
-      exerciseId: 'Side_Bridge',
-      sets: 3,
-      reps: { min: 20, max: 30 },
-      restSeconds: REST,
-      timed: true,
-      perSide: true,
-    },
-    { exerciseId: 'Bent-Knee_Hip_Raise', sets: 3, reps: { min: 10, max: 12 }, restSeconds: REST },
-  ],
-  // Obliques and front hold.
-  C: [
-    {
-      exerciseId: 'Air_Bike',
-      sets: 3,
-      reps: { min: 10, max: 12 },
-      restSeconds: REST,
-      perSide: true,
-    },
-    {
-      exerciseId: 'Cross-Body_Crunch',
-      sets: 3,
-      reps: { min: 8, max: 10 },
-      restSeconds: REST,
-      perSide: true,
-    },
-    { exerciseId: 'Plank', sets: 3, reps: { min: 20, max: 30 }, restSeconds: REST, timed: true },
-  ],
+  // Six-pack, lower abs.
+  A: [CROSS_BODY_CRUNCH, HIP_RAISE, SIDE_PLANK],
+  // Obliques, lower abs.
+  B: [AIR_BIKE, HIP_RAISE, SIDE_PLANK],
+  // Obliques, six-pack.
+  C: [AIR_BIKE, CROSS_BODY_CRUNCH, SIDE_PLANK],
 };
 
 /** Two gentle moves added to the guided warm-up: the trunk wakes up without getting tired. */
 export const CORE_ACTIVATION: readonly GuidedStep[] = [
-  { id: 'deadBug', seconds: 40, muscles: ['abs'] },
-  { id: 'birdDog', seconds: 40, sides: true, muscles: ['abs', 'lowerBack', 'glutes'] },
+  { id: 'crossBodyCrunch', seconds: 40, muscles: ['abs', 'obliques'] },
+  { id: 'sidePlank', seconds: 40, sides: true, muscles: ['obliques', 'abs'] },
 ];
 
-/** Leg raises pull on the lower back through the hip flexors: the dead bug instead. */
-const BACK_STRAIN = new Set(['Flat_Bench_Lying_Leg_Raise', 'Bent-Knee_Hip_Raise']);
-const BACK_FRIENDLY = 'Dead_Bug';
+/**
+ * Raising the legs pulls on the lower back through the hip flexors: left out
+ * when the back is spared (no other drawn floor move to put instead).
+ */
+const BACK_STRAIN = new Set(['Bent-Knee_Hip_Raise']);
 
 function clampLevel(level: number | undefined): number {
   if (level === undefined || !Number.isFinite(level)) return 1;
@@ -139,17 +132,9 @@ export function coreLinesFor(
   const circuit = nextCircuit(routine?.lastCircuit);
   const level = clampLevel(routine?.level);
   const lines = circuitAtLevel(circuit, level);
-  return { circuit, level, lines: protectedZone === 'back' ? spareBack(lines, level) : lines };
-}
-
-function spareBack(lines: readonly CoreLine[], level: number): CoreLine[] {
-  const deadBug = circuitAtLevel('B', level).find((l) => l.exerciseId === BACK_FRIENDLY);
-  const result: CoreLine[] = [];
-  for (const line of lines) {
-    const kept = BACK_STRAIN.has(line.exerciseId) ? deadBug : line;
-    if (kept && !result.some((l) => l.exerciseId === kept.exerciseId)) result.push(kept);
-  }
-  return result;
+  const spared =
+    protectedZone === 'back' ? lines.filter((l) => !BACK_STRAIN.has(l.exerciseId)) : lines;
+  return { circuit, level, lines: spared };
 }
 
 /** About 3 s per rep, each side counted, plus the rest after each set. */

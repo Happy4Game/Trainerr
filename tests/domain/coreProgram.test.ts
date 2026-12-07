@@ -20,6 +20,8 @@ import {
   type CoreLine,
 } from '@/domain/coreProgram';
 import type { SetLog } from '@/domain/types';
+import { illustrationFor } from '@/data/catalog/exerciseImages';
+import source from '@/data/catalog/free-exercise-db.json';
 
 const set = (exerciseId: string, reps: number, extra: Partial<SetLog> = {}): SetLog => ({
   exerciseId,
@@ -98,13 +100,21 @@ describe('what the session offers', () => {
     expect(coreLinesFor({ custom: [] }).circuit).toBe('A');
   });
 
-  it('spares the lower back: leg raises give way to the dead bug, never twice', () => {
-    const lines = coreLinesFor({ lastCircuit: 'C' }, 'back').lines;
-    expect(lines.map((l) => l.exerciseId)).not.toContain('Flat_Bench_Lying_Leg_Raise');
-    expect(lines.map((l) => l.exerciseId)).toContain('Dead_Bug');
-    const b = coreLinesFor({ lastCircuit: 'A' }, 'back').lines.map((l) => l.exerciseId);
-    expect(b.filter((id) => id === 'Dead_Bug')).toHaveLength(1);
-    expect(b).not.toContain('Bent-Knee_Hip_Raise');
+  it('spares the lower back: the leg raise is left out, the rest stays', () => {
+    const a = coreLinesFor({}, 'back').lines.map((l) => l.exerciseId);
+    expect(a).toEqual(['Cross-Body_Crunch', 'Side_Bridge']);
+    const c = coreLinesFor({ lastCircuit: 'B' }, 'back').lines;
+    expect(c).toEqual(circuitAtLevel('C', 1));
+  });
+
+  it('only floor moves, nothing to set up, each with its Everkinetic drawing', () => {
+    const catalog = new Map(source.exercises.map((e) => [e.id, e]));
+    for (const id of CORE_CIRCUIT_IDS) {
+      for (const line of CORE_CIRCUITS[id]) {
+        expect(catalog.get(line.exerciseId)?.equipment).toBe('body only');
+        expect(illustrationFor(line.exerciseId)?.source).toBe('Everkinetic');
+      }
+    }
   });
 
   it('changes nothing for another spared zone', () => {
@@ -124,7 +134,7 @@ describe('placement', () => {
   });
 
   it('activates the core in two gentle moves before the session', () => {
-    expect(CORE_ACTIVATION.map((s) => s.id)).toEqual(['deadBug', 'birdDog']);
+    expect(CORE_ACTIVATION.map((s) => s.id)).toEqual(['crossBodyCrunch', 'sidePlank']);
     const seconds = CORE_ACTIVATION.reduce((total, s) => total + s.seconds, 0);
     expect(seconds).toBeLessThanOrEqual(120);
   });
@@ -241,7 +251,7 @@ describe('program after the session', () => {
   });
 
   it('keeps the level when a set fell short', () => {
-    const short = [set('Crunches', 1), ...topSets.slice(1)];
+    const short = [set('Cross-Body_Crunch', 1), ...topSets.slice(1)];
     expect(routineAfterSession({ level: 2 }, { circuit: 'A', lines }, short)).toEqual({
       level: 2,
       lastCircuit: 'A',
@@ -298,7 +308,7 @@ describe('own circuit in the editor', () => {
   it('opens in the editor and saves back without loss', () => {
     const lines = circuitAtLevel('B', 2);
     const edited = editableCircuit(lines);
-    expect(edited.exerciseIds).toEqual(['Dead_Bug', 'Side_Bridge', 'Bent-Knee_Hip_Raise']);
+    expect(edited.exerciseIds).toEqual(['Air_Bike', 'Bent-Knee_Hip_Raise', 'Side_Bridge']);
     expect(edited.lines['Side_Bridge']).toEqual({
       sets: 3,
       reps: { min: 25, max: 35 },

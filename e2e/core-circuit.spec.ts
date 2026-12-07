@@ -44,12 +44,12 @@ test('once the machines are done, the planned abs circuit comes before "Finish"'
   // The planned program starts with circuit A, level 1.
   await expect(offer(page)).toBeVisible();
   await expect(offer(page).getByText('Circuit A, niveau 1')).toBeVisible();
-  await expect(offer(page).getByText('Crunch', { exact: true })).toBeVisible();
-  await expect(offer(page).getByText('Gainage planche')).toBeVisible();
+  await expect(offer(page).getByText('Crunch croisé', { exact: true })).toBeVisible();
+  await expect(offer(page).getByText('Planche latérale')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Terminer la séance' })).toBeVisible();
 
   await offer(page).getByRole('button', { name: 'Commencer les abdos' }).click();
-  const crunch = page.getByRole('region', { name: 'Crunch', exact: true });
+  const crunch = page.getByRole('region', { name: 'Crunch croisé', exact: true });
   await expect(crunch).toBeVisible();
   await page.getByRole('button', { name: /^(Série faite|Non, ça va)$/ }).click();
   await expect(page.getByText('Série 2 sur 3')).toBeVisible();
@@ -57,7 +57,7 @@ test('once the machines are done, the planned abs circuit comes before "Finish"'
   // Only the abs are left: the session waits for their length on top of the 10 minutes.
   await page.clock.fastForward('10:30');
   await expect(page.getByRole('button', { name: 'Terminer la séance' })).toBeVisible();
-  await page.clock.fastForward('12:00');
+  await page.clock.fastForward('14:00');
   await expect(page.getByText(/Séance clôturée automatiquement/)).toBeVisible();
 });
 
@@ -78,13 +78,13 @@ test('the settings choose where the abs come, and the own circuit replaces the p
   await page.goto('/tabs/settings');
   await page.getByRole('link', { name: /^Abdos/ }).click();
   await expect(page.getByText('Prochain circuit : A, niveau 1 sur 5.')).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Circuit B' })).toContainText('Dead bug');
+  await expect(page.getByRole('region', { name: 'Circuit B' })).toContainText('Crunch vélo');
 
   // The own circuit: the next planned one, changed here.
   await page.getByRole('button', { name: 'Personnaliser' }).click();
   await expect(page.getByRole('heading', { name: 'Mon circuit' })).toBeVisible();
-  await page.getByRole('button', { name: 'Une série de plus pour Crunch' }).click();
-  await expect(page.getByText(/^4 × 12-15/)).toBeVisible();
+  await page.getByRole('button', { name: 'Une série de plus pour Crunch croisé' }).click();
+  await expect(page.getByText(/^4 × 8-10 par côté/)).toBeVisible();
   await page.getByRole('button', { name: 'Enregistrer mon circuit' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Circuit enregistré' })).toBeVisible();
 
@@ -100,7 +100,7 @@ test('the settings choose where the abs come, and the own circuit replaces the p
 
   await machinesDone(page);
   await expect(offer(page).getByText('Ton circuit')).toBeVisible();
-  await expect(offer(page).getByText(/^4 × 12-15/)).toBeVisible();
+  await expect(offer(page).getByText(/^4 × 8-10 par côté/)).toBeVisible();
 
   // Back to the planned program; then never: no offer at all.
   await page.goto('/tabs/settings/core');
@@ -119,7 +119,7 @@ test('the settings choose where the abs come, and the own circuit replaces the p
   await expect(offer(page)).toHaveCount(0);
 });
 
-test('the guided warm-up ends with the core activation, dead bug then bird dog', async ({
+test('the guided warm-up ends with the core activation, slow crunch then side plank', async ({
   page,
 }) => {
   await skipOnboarding(page);
@@ -138,7 +138,7 @@ test('the guided warm-up ends with the core activation, dead bug then bird dog',
     await warmup.getByRole('button', { name: 'Mouvement suivant' }).click({ timeout: 1000 });
     await expect(finish).toBeVisible({ timeout: 500 });
   }).toPass();
-  await expect(warmup.getByRole('heading', { name: 'Bird dog' })).toBeVisible();
+  await expect(warmup.getByRole('heading', { name: 'Planche latérale' })).toBeVisible();
   await warmup.getByRole('button', { name: 'Mouvement précédent' }).click();
-  await expect(warmup.getByRole('heading', { name: 'Dead bug' })).toBeVisible();
+  await expect(warmup.getByRole('heading', { name: 'Crunch croisé lent' })).toBeVisible();
 });

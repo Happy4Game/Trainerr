@@ -150,8 +150,9 @@ describe('joint warm-up illustrations', () => {
   it('draw real moves of the warm-up, with the same licence rules', async () => {
     const { existsSync } = await import('node:fs');
     const { allWarmupIllustrations } = await import('@/data/catalog/exerciseImages');
-    const { MOBILITY_MOVES } = await import('@/domain/mobility');
-    const moves = new Set(MOBILITY_MOVES.map((m) => m.id));
+    const { guidedWarmup } = await import('@/domain/guidedWarmup');
+    // The joint moves, and the core activation that ends the warm-up when it is on.
+    const moves = new Set(guidedWarmup({ coreActivation: true }).map((m) => m.id));
     for (const [id, illustration] of Object.entries(allWarmupIllustrations())) {
       expect(moves.has(id), id).toBe(true);
       expect(illustration.source).toBe('Everkinetic');

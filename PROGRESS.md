@@ -268,8 +268,8 @@ User stories du pratiquant : [docs/user-stories.md](docs/user-stories.md).
 
 ## Abdos avant et après les machines (7 déc. 2026)
 
-- **Domaine** (`src/domain/coreProgram.ts`) : 3 circuits au poids du corps (A crunch, relevés de jambes, planche ; B dead bug, gainage latéral, relevé de bassin ; C crunch vélo, crunch croisé, planche), 5 niveaux (+2 reps ou +5 s), rotation A → B → C, montée de niveau quand toutes les séries atteignent le haut de la fourchette, relevés de jambes remplacés par le dead bug si le dos est ménagé, durée estimée du circuit.
-- **Séance** : activation (dead bug, bird dog) à la fin de l'échauffement guidé ; sur la carte « Tout est fait », le circuit du jour (`CoreCircuitOffer.vue`, `useCoreCircuit.ts`) ajouté en fin de file comme n'importe quel exercice. Clôture automatique : durée des abdos restants + 10 min (`autoFinish.ts`).
+- **Domaine** (`src/domain/coreProgram.ts`) : 3 circuits au sol, sans banc, avec les quatre mouvements qu'Everkinetic dessine (A crunch croisé, relevé de bassin, planche latérale ; B crunch vélo, relevé de bassin, planche latérale ; C crunch vélo, crunch croisé, planche latérale), 5 niveaux (+2 reps ou +5 s), rotation A → B → C, montée de niveau quand toutes les séries atteignent le haut de la fourchette, relevé de bassin retiré si le dos est ménagé, durée estimée du circuit.
+- **Séance** : activation (crunch croisé lent, planche latérale, avec leur dessin) à la fin de l'échauffement guidé ; sur la carte « Tout est fait », le circuit du jour (`CoreCircuitOffer.vue`, `useCoreCircuit.ts`) ajouté en fin de file comme n'importe quel exercice. Clôture automatique : durée des abdos restants + 10 min (`autoFinish.ts`).
 - **Réglages › Abdos** (`CorePage.vue`) : avant, après, les deux ou jamais ; programme prévu et niveau ; circuit perso (copie du prochain circuit), retour au programme prévu. Pièces communes créées : `ExerciseLinesEditor` (aussi dans « Mes séances »), `SourceList`, `useLineText`.
 
 ## Reste à faire (fonctions du cahier des charges)
