@@ -32,11 +32,11 @@ const set = (exerciseId: string, reps: number, extra: Partial<SetLog> = {}): Set
 });
 
 describe('planned core program', () => {
-  it('has three circuits of three exercises, each with its sets, reps and rest', () => {
+  it('has three circuits of four exercises, each with its sets, reps and rest', () => {
     expect(CORE_CIRCUIT_IDS).toEqual(['A', 'B', 'C']);
     for (const id of CORE_CIRCUIT_IDS) {
       const lines = CORE_CIRCUITS[id];
-      expect(lines).toHaveLength(3);
+      expect(lines).toHaveLength(4);
       for (const line of lines) {
         expect(line.sets).toBeGreaterThan(0);
         expect(line.reps.min).toBeLessThanOrEqual(line.reps.max);
@@ -102,17 +102,20 @@ describe('what the session offers', () => {
 
   it('spares the lower back: the leg raise is left out, the rest stays', () => {
     const a = coreLinesFor({}, 'back').lines.map((l) => l.exerciseId);
-    expect(a).toEqual(['Cross-Body_Crunch', 'Side_Bridge']);
+    expect(a).toEqual(['Cross-Body_Crunch', 'Plank', 'Side_Bridge']);
     const c = coreLinesFor({ lastCircuit: 'B' }, 'back').lines;
     expect(c).toEqual(circuitAtLevel('C', 1));
   });
 
-  it('only floor moves, nothing to set up, each with its Everkinetic drawing', () => {
+  it('only floor moves, nothing to set up, each with its Everkinetic drawing but the plank', () => {
     const catalog = new Map(source.exercises.map((e) => [e.id, e]));
     for (const id of CORE_CIRCUIT_IDS) {
+      expect(CORE_CIRCUITS[id].map((l) => l.exerciseId)).toContain('Plank');
       for (const line of CORE_CIRCUITS[id]) {
         expect(catalog.get(line.exerciseId)?.equipment).toBe('body only');
-        expect(illustrationFor(line.exerciseId)?.source).toBe('Everkinetic');
+        // No free drawing of the front plank: Thibaut chose the muscle map (7 Dec. 2026).
+        const source = line.exerciseId === 'Plank' ? undefined : 'Everkinetic';
+        expect(illustrationFor(line.exerciseId)?.source).toBe(source);
       }
     }
   });
@@ -277,7 +280,7 @@ describe('circuit in the session plan', () => {
     }
     const sidePlank: CoreLine = {
       exerciseId: 'Side_Bridge',
-      sets: 3,
+      sets: 2,
       reps: { min: 20, max: 30 },
       restSeconds: 30,
       timed: true,
@@ -286,7 +289,7 @@ describe('circuit in the session plan', () => {
     expect(CORE_CIRCUITS.B).toContainEqual(sidePlank);
     expect(asPlannedLine(sidePlank)).toEqual({
       exerciseId: 'Side_Bridge',
-      sets: 3,
+      sets: 2,
       repRange: { min: 20, max: 30 },
       restSeconds: 30,
       timed: true,
@@ -308,9 +311,9 @@ describe('own circuit in the editor', () => {
   it('opens in the editor and saves back without loss', () => {
     const lines = circuitAtLevel('B', 2);
     const edited = editableCircuit(lines);
-    expect(edited.exerciseIds).toEqual(['Air_Bike', 'Bent-Knee_Hip_Raise', 'Side_Bridge']);
+    expect(edited.exerciseIds).toEqual(['Air_Bike', 'Bent-Knee_Hip_Raise', 'Plank', 'Side_Bridge']);
     expect(edited.lines['Side_Bridge']).toEqual({
-      sets: 3,
+      sets: 2,
       reps: { min: 25, max: 35 },
       restSeconds: 30,
       timed: true,

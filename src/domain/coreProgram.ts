@@ -8,7 +8,7 @@ import type { SetLog } from './types';
  * Core work around the session: a short activation in the warm-up, and a
  * bodyweight circuit at the end, before "Finish". Three circuits take turns so
  * that the six-pack (cross-body crunch), the obliques (air bike), the lower abs
- * (hip raise) and the side hold (side plank) are all worked.
+ * (hip raise) and the holds (front and side plank) are all worked.
  *
  * Big muscles first, small ones at the end (ACSM 2009, exercise order): the
  * abs keep the trunk stiff on squats and deadlifts, so the real work comes
@@ -42,8 +42,9 @@ export const MAX_CORE_LEVEL = 5;
 const REST = 30;
 
 /*
- * Floor only, nothing to set up (no bench, no ball), and each move with its
- * Everkinetic drawing: the four that Everkinetic draws on the floor.
+ * Floor only, nothing to set up (no bench, no ball): the four floor moves that
+ * Everkinetic draws, plus the front plank, which no free source draws. Thibaut
+ * chose to keep it with the muscle map rather than an AI drawing (7 Dec. 2026).
  */
 const CROSS_BODY_CRUNCH: CoreLine = {
   exerciseId: 'Cross-Body_Crunch',
@@ -65,23 +66,31 @@ const HIP_RAISE: CoreLine = {
   reps: { min: 10, max: 12 },
   restSeconds: REST,
 };
+// The two holds take two sets, not three: the circuit stays within a quarter of an hour.
+const PLANK: CoreLine = {
+  exerciseId: 'Plank',
+  sets: 2,
+  reps: { min: 20, max: 30 },
+  restSeconds: REST,
+  timed: true,
+};
 const SIDE_PLANK: CoreLine = {
   exerciseId: 'Side_Bridge',
-  sets: 3,
+  sets: 2,
   reps: { min: 20, max: 30 },
   restSeconds: REST,
   timed: true,
   perSide: true,
 };
 
-/** Level 1 of each circuit; each level adds 2 reps, or 5 s to a hold. Side hold in each. */
+/** Level 1 of each circuit; each level adds 2 reps, or 5 s to a hold. Both holds in each. */
 export const CORE_CIRCUITS: Readonly<Record<CircuitId, readonly CoreLine[]>> = {
   // Six-pack, lower abs.
-  A: [CROSS_BODY_CRUNCH, HIP_RAISE, SIDE_PLANK],
+  A: [CROSS_BODY_CRUNCH, HIP_RAISE, PLANK, SIDE_PLANK],
   // Obliques, lower abs.
-  B: [AIR_BIKE, HIP_RAISE, SIDE_PLANK],
+  B: [AIR_BIKE, HIP_RAISE, PLANK, SIDE_PLANK],
   // Obliques, six-pack.
-  C: [AIR_BIKE, CROSS_BODY_CRUNCH, SIDE_PLANK],
+  C: [AIR_BIKE, CROSS_BODY_CRUNCH, PLANK, SIDE_PLANK],
 };
 
 /** Two gentle moves added to the guided warm-up: the trunk wakes up without getting tired. */

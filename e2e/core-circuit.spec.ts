@@ -46,6 +46,7 @@ test('once the machines are done, the planned abs circuit comes before "Finish"'
   await expect(offer(page).getByText('Circuit A, niveau 1')).toBeVisible();
   await expect(offer(page).getByText('Crunch croisé', { exact: true })).toBeVisible();
   await expect(offer(page).getByText('Planche latérale')).toBeVisible();
+  await expect(offer(page).getByText('Gainage planche', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Terminer la séance' })).toBeVisible();
 
   await offer(page).getByRole('button', { name: 'Commencer les abdos' }).click();
